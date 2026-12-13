@@ -18,13 +18,14 @@ faster), with a break between parts.
 
 ## Optional parts in other languages
 
-After the English part, or instead of it, listeners can compare voices in **Javanese** and **Afrikaans**. Each part has 8 pairs and takes
+After the English part, or instead of it, listeners can compare voices in **Javanese**, **Afrikaans** and **Yoruba**. Each part has 8 pairs and takes
 about 4 minutes. Nobody needs to know the language. Listeners who do know it get a second question per pair: in which recording are the words
 easier to understand?
 
 Direct links for speakers of a language:
 [Javanese](https://ans036.github.io/voice-listening-test/?lang=jv) ·
-[Afrikaans](https://ans036.github.io/voice-listening-test/?lang=af)
+[Afrikaans](https://ans036.github.io/voice-listening-test/?lang=af) ·
+[Yoruba](https://ans036.github.io/voice-listening-test/?lang=yo)
 
 ## Privacy
 
@@ -38,6 +39,6 @@ Direct links for speakers of a language:
 
 ## Credits
 
-- Real recordings in the language parts: open speech collections by Google, [OpenSLR 41](https://www.openslr.org/41/) (Javanese) and
-  [OpenSLR 32](https://www.openslr.org/32/) (Afrikaans), licensed CC BY-SA 4.0. The clips were trimmed, resampled to 16 kHz and set to equal loudness.
+- Real recordings in the language parts: open speech collections by Google, [OpenSLR 41](https://www.openslr.org/41/) (Javanese),
+  [OpenSLR 32](https://www.openslr.org/32/) (Afrikaans) and [OpenSLR 86](https://www.openslr.org/86/) (Yoruba), licensed CC BY-SA 4.0. The clips were trimmed, resampled to 16 kHz and set to equal loudness.
 - Some of the computer voices were made with public systems: MMS-TTS by Meta (CC BY-NC 4.0), Matcha-TTS and eSpeak NG.

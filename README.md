@@ -24,7 +24,7 @@ easier to understand?
 
 Direct links for speakers of a language:
 [Javanese](https://ans036.github.io/voice-listening-test/?lang=jv) ·
-[Afrikaans](https://ans036.github.io/voice-listening-test/?lang=af) ·
+[Afrikaans](https://ans036.github.io/voice-listening-test/?lang=af2) ·
 [Yoruba](https://ans036.github.io/voice-listening-test/?lang=yo)
 
 ## Privacy

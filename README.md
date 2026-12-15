@@ -2,7 +2,11 @@
 
 **Take the test: https://ans036.github.io/voice-listening-test/**
 
-A blind A/B listening study for research on speech synthesis. Listeners hear two short recordings of the same sentence and pick the one
+> **FOR RESEARCH PURPOSES ONLY · STRICTLY CONFIDENTIAL.** Everything a listener gives us, the answers and the e-mail address, is
+> used only for this research, stored privately, seen only by the research team, and never shared, sold or published. Results are
+> reported only as group averages, so no listener can be identified.
+
+A blind A/B listening study for a research project on speech synthesis. Listeners hear two short recordings of the same sentence and pick the one
 that sounds more like a real person. It takes **about 15–20 minutes** in three short parts (normal speed, 1.5 times faster, 2 times
 faster), with a break between parts.
 
@@ -27,15 +31,17 @@ Direct links for speakers of a language:
 [Afrikaans](https://ans036.github.io/voice-listening-test/?lang=af2) ·
 [Yoruba](https://ans036.github.io/voice-listening-test/?lang=yo)
 
-## Privacy
+## Privacy and confidentiality
 
-- No names, e-mail addresses or accounts are needed.
-- No IP addresses are recorded. A few multiple-choice questions describe the listener (age band, gender, hearing, how they are listening); every question has a
+- **The only personal detail asked for is the listener's e-mail address.** No names or accounts are needed, and no IP addresses are recorded.
+- The e-mail address is used only for this study: to make sure each person takes part once (one entry per address and part), and so that
+  a listener can ask for their answers to be deleted. It is never shared, sold, published or used for advertising, and it never appears
+  in any report.
+- A few multiple-choice questions describe the listener (age band, gender, hearing, how they are listening); every question has a
   "Prefer not to say" option.
-- **Each person should take part once,** without any personal questions: the browser keeps a small note that it has taken part, and
-  a scrambled device signature (made from general settings such as screen size, language and time zone; it cannot identify
-  anyone) is stored with the answers so that repeated entries from the same device can be removed in the analysis.
-- Answers are used only for research and reported as group results.
+- A scrambled device signature (made from general settings such as screen size, language and time zone; it cannot identify anyone) is
+  stored with the answers so that repeated entries can be removed in the analysis.
+- Answers are strictly confidential, used only for research, and reported only as group results.
 
 ## Credits
 

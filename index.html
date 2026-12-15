@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Blind Voice Comparison</title>
-<meta name="description" content="A 15–20 minute listening study: which of two recordings sounds more natural? Anonymous; no name or e-mail needed.">
+<meta name="description" content="A 15–20 minute listening study: which of two recordings sounds more natural? For research purposes only; strictly confidential.">
 <meta property="og:title" content="Which voice sounds more natural? A short listening study">
-<meta property="og:description" content="About 15–20 minutes. Listen to pairs of short recordings and pick the more natural one. Anonymous; no name or e-mail needed.">
+<meta property="og:description" content="About 15–20 minutes. Listen to pairs of short recordings and pick the more natural one. For research purposes only; strictly confidential.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d6b57'/%3E%3Cpath d='M7 18v-4M11 22V10M15 25V7M19 21v-10M23 17v-2' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +48,10 @@ ul.facts { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .field { display: grid; gap: 6px; }
 .field label { font-weight: 500; }
 select { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); max-width: 100%; }
+input.mailin { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; max-width: 26rem; }
+.notice { border: 2px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.notice .nh { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.25; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.mailbox { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
 input.codein { font-family: var(--font-mono); font-size: 18px; letter-spacing: .06em; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); max-width: 16rem; text-transform: uppercase; }
 textarea { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; resize: vertical; }
 .small { font-size: 13px; }
@@ -125,10 +129,15 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
     <div class="eyebrow">Listening study · about 15–20 minutes in total</div>
     <h1>Which voice sounds more natural?</h1>
     <p class="invite" id="invite" hidden></p>
+    <div class="notice" role="note" aria-label="Research use and confidentiality">
+      <p class="nh">For research purposes only · Strictly confidential</p>
+      <p>This listening study is used <strong>only for research</strong>. Everything you give us, your answers and your e-mail address, is kept <strong>strictly confidential</strong>: it is stored privately, seen only by the research team, and <strong>never shared, sold or published</strong>. Results are reported only as group averages, so no listener can be identified.</p>
+    </div>
     <p class="lead">Thank you for your interest. This study is part of a research project on speech synthesis, the technology that lets computers read text aloud. You will hear short recordings of English sentences and tell us which ones sound more like a real person reading. Your answers help us find out how close computer voices come to human speech, at normal speed and when they speak faster.</p>
 
     <h2 class="sec">What you will do</h2>
     <ol class="steps">
+      <li><strong>Your e-mail address</strong>, at the bottom of this page. It is the only personal detail we ask for.</li>
       <li><strong>A few questions about you</strong> (about 1 minute): your age band, gender, any hearing difficulty, what you are listening on, how noisy the room is, your English, and how often you hear computer voices. Every question has a "Prefer not to say" option.</li>
       <li><strong>A short sound check</strong>: you play one recording and set a comfortable volume.</li>
       <li><strong>34 pairs of recordings</strong>, in three parts. In each pair, both recordings say exactly the same sentence at the same speed. Recording A plays first, then recording B. You then choose which one sounds more natural, and by how much.</li>
@@ -165,21 +174,27 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
       <li>You can take part if you are 18 or older. Any level of English is welcome, with or without hearing difficulties; the questions at the start let us take this into account.</li>
     </ul>
 
-    <h2 class="sec">Your privacy</h2>
+    <h2 class="sec">Your privacy and confidentiality</h2>
     <ul class="facts">
-      <li>We <strong>never ask for your name, e-mail address or any account</strong>, and we do not record your IP address.</li>
-      <li>Your answers are anonymous. They are used only for this research and reported only as group results (for example, averages over all listeners).</li>
-      <li><strong>Each person should take part once.</strong> To help with this, your browser keeps a small note that you have taken part on this device, and a scrambled device signature (a code made from general device settings such as screen size, language and time zone, which cannot identify you) is stored with your answers so that repeated entries can be removed.</li>
-      <li>Taking part is voluntary. You can stop at any time, and nothing is sent until you finish.</li>
+      <li><strong>The only personal detail we ask for is your e-mail address.</strong> We do not ask for your name or any account, and we do not record your IP address.</li>
+      <li>Your e-mail address is used <strong>only for this study</strong>: to make sure each person takes part once, and so that you can ask for your answers to be deleted. It is <strong>never shared, sold, published or used for advertising</strong>, and it never appears in any report.</li>
+      <li>Your answers are <strong>strictly confidential</strong>. They are used only for this research and reported only as group results (for example, averages over all listeners).</li>
+      <li>To help remove repeated entries, a scrambled device signature (a code made from general device settings such as screen size, language and time zone, which cannot identify you) is stored with your answers.</li>
+      <li>Taking part is voluntary. You can stop at any time, and nothing is sent until you finish. If you later want your answers deleted, tell the person who invited you.</li>
     </ul>
 
-    <label class="check"><input type="checkbox" id="consent"><span>I am 18 or older, I have read the information above, and I agree to take part.</span></label>
+    <div class="mailbox">
+      <label for="q-email"><strong>Your e-mail address</strong></label>
+      <input type="email" id="q-email" class="mailin" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" autocapitalize="off" placeholder="name@example.com">
+      <span class="muted small">Used only for this research study and kept strictly confidential. Each e-mail address can take part once.</span>
+    </div>
+    <label class="check"><input type="checkbox" id="consent"><span>I am 18 or older, I have read the information above, and I agree to take part. I understand that my answers and my e-mail address are used only for research and are kept confidential.</span></label>
     <div class="err" id="start-err" hidden></div>
     <button class="primary" id="b-start" disabled>Start the study</button>
     <div class="langs lgonly" hidden>
       <h2 class="sec">Optional parts in other languages</h2>
       <p>We are also testing voices in <span class="lgnames"></span>. Each of these parts has 8 pairs and takes about 4 minutes. You can add them after the English part, or do only these. Speakers of these languages are especially welcome, but you do not need to know the language: you can still judge how human a voice sounds.</p>
-      <p class="muted small">Here only for one of these languages? Tick the box above, then choose it:</p>
+      <p class="muted small">Here only for one of these languages? Enter your e-mail address and tick the box above, then choose it:</p>
       <div class="row" id="w-langs"></div>
     </div>
   </section>
@@ -264,11 +279,13 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
     <div class="code" id="code"></div>
     <div class="row"><button class="ghost" id="b-copy">Copy code</button><span class="muted" id="copied" hidden>Copied</span></div>
     <p class="muted" id="send-fallback" hidden>If sending keeps failing, copy the code and send it to the person who invited you by message or email.</p>
+    <p class="muted small">Your answers and your e-mail address are kept strictly confidential and used only for this research.</p>
     <div class="langs" id="more" hidden>
       <h2 class="sec">Would you like to do a little more?</h2>
       <p id="more-text">These parts are optional. Each has 8 pairs and takes about 4 minutes. You do not need to know the language.</p>
       <div class="row" id="d-langs"></div>
     </div>
+    <div class="row"><button type="button" class="ghost" id="b-other" hidden>Someone else wants to take part on this device</button></div>
   </section>
 </div>
 
@@ -315,8 +332,30 @@ function makePlan(seed) {
   return [...b1, ...block("1.5", DATA.blocks["1.5"], DATA.fast, DATA.nF), ...block("2", DATA.blocks["2"], DATA.fast, DATA.nF)];
 }
 
-// ---- once per device (no personal questions): a random browser ID (local storage + cookie) and a scrambled device signature ----
-let PENDING_CODE = "";
+// ---- once per person (15 Dec 2026, the author): the listener's e-mail address is the only personal detail; one submission per address and part.
+// The participant ID the script keeps in its sheet "taken" is a one-way scramble of the address (SHA-256, 16 hex); the address itself goes with the answers.
+// A scrambled device signature is still sent for duplicate removal. browserId() stays only for answers begun before this change (no address). ----
+let PENDING_CODE = ""; let EMAIL = ""; let EN_PID = ""; let SRV = 0;      // SRV = the answer script's version (4 stores the address in its own column)
+function normEmail(s) { return String(s || "").trim().toLowerCase(); }
+function emailOk(s) { return s.length <= 254 && /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(s); }
+async function hid(s) { try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); } catch (e) { return browserId(); } }
+async function mailId() { EN_PID = await hid("VAB979mail|" + EMAIL); return EN_PID; }   // the English part
+function doneIds() { try { const L = JSON.parse(localStorage.getItem("vab_done_ids") || "[]"); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+async function serverCheck(id) {   // false = this address has already taken this part (this device, or the script's record); unknown -> true (the script checks again on sending)
+  if (doneIds().includes(id)) return false; const url = (window.LISTEN_CONFIG || {}).submitUrl || ""; if (!url.startsWith("https://script.google.com/")) return true;
+  try { const r = await fetch(url + "?action=check&id=" + id); const j = await r.json(); SRV = Math.max(SRV, +j.v || 3); return j.status !== "taken"; } catch (e) { return true; }
+}
+async function srvVersion() { const url = (window.LISTEN_CONFIG || {}).submitUrl || ""; if (SRV || !url.startsWith("https://script.google.com/")) return SRV;
+  try { const r = await fetch(url); const j = await r.json(); SRV = +j.version || 3; } catch (e) {} return SRV; }
+function takeEmail() {             // the welcome page: read and check the address; a different address on this device starts clean (answers already sent stay sent)
+  const e = normEmail($("q-email").value);
+  if (!emailOk(e)) { $("start-err").textContent = "Please enter your e-mail address (for example name@example.com)."; $("start-err").hidden = false; $("q-email").focus(); return ""; }
+  $("start-err").hidden = true;
+  if (LG && LG.email !== e && Object.values(LG.parts || {}).every(p => p.sent || !p.tEnd)) { LG = { demo: null, parts: {}, cur: null, email: e }; lsave(); }
+  if (S && S.email !== e && (S.sent || S.rejected || !S.tEnd)) { S = null; plan = null; store.set(null); }
+  EMAIL = e; return e;
+}
+function allSent() { return (!S || !S.tEnd || S.sent || !!S.rejected) && (!LG || Object.values(LG.parts || {}).every(p => p.sent || !p.tEnd)); }
 function cookieGet(k) { try { const m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } }
 function cookieSet(k, v) { try { document.cookie = `${k}=${encodeURIComponent(v)}; max-age=31536000; path=/; SameSite=Lax; Secure`; } catch (e) {} }
 function browserId() {
@@ -332,8 +371,8 @@ async function deviceSig() {                                             // brow
   try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("VAB979dev|" + f)); return [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); }
   catch (e) { return "none"; }
 }
-function markDone() { cookieSet("vab_done", "1"); try { localStorage.setItem("vab_done", "1"); } catch (e) {} }
-function isDone() { let d = cookieGet("vab_done") === "1"; try { d = d || localStorage.getItem("vab_done") === "1"; } catch (e) {} return d; }
+function markDone(id) { const L = doneIds(); if (id && !L.includes(id)) L.push(id); try { localStorage.setItem("vab_done_ids", JSON.stringify(L)); } catch (e) {} }
+function isDone() { return !!(EN_PID && doneIds().includes(EN_PID)); }     // this address has finished the English part on this device
 
 // ---- result code: bits -> base32 (Crockford-like) + 2-char checksum ----
 function encode(st) {
@@ -393,11 +432,11 @@ function next() {
   AUTOB = true; PA.start();                                                // A plays by itself (we are inside the listener's click), then B
   const n2 = plan[k + 1]; if (n2) { new Audio(clip(n2.speed, n2.text, n2.a)).preload = "auto"; new Audio(clip(n2.speed, n2.text, n2.b)).preload = "auto"; }
 }
-function showAlreadyDone() {
+function showAlreadyDone(msg) {
   stopAll(); $("rail").hidden = true; show("v-done");
   for (const id of ["retry-row", "send-fallback", "b-copy", "copied"]) $(id).hidden = true; $("code").hidden = true;
   const p = $("code").previousElementSibling; if (p) p.hidden = true;
-  setStatus("You have already taken part in this study on this device. Thank you! Each person can take part only once.", "ok"); offerMore();
+  setStatus(msg || "You have already taken part in this study with this e-mail address. Thank you! Each person can take part only once.", "ok"); offerMore();
 }
 function finish() {
   if (!S.tEnd) { S.tEnd = Date.now(); save(); } stopAll(); $("rail").hidden = true; const c = encode(S); $("code").textContent = c; codeVisible(true);
@@ -406,7 +445,7 @@ function finish() {
 const COMMENT_EN = "Optional. Tell us anything you noticed: about particular voices, the fast speech, the sound quality, or the test itself.";
 const LABELS = { age: Q.age, gender: Q.gender, hearing: Q.hearing, device: Q.device, env: Q.env, eng: Q.eng, tts: Q.tts, team: Q.team };
 function codeVisible(on) { for (const id of ["code", "b-copy"]) $(id).hidden = !on; const p = $("code").previousElementSibling; if (p) p.hidden = !on; $("copied").hidden = true; }
-function setStatus(msg, cls) { const el = $("send-status"); el.textContent = msg; el.className = "status" + (cls ? " " + cls : ""); }
+function setStatus(msg, cls) { const el = $("send-status"); el.textContent = msg; el.className = "status" + (cls ? " " + cls : ""); $("b-other").hidden = cls !== "ok" || !allSent(); }
 async function submit(code) {
   const url = (window.LISTEN_CONFIG || {}).submitUrl || "";
   if (S.rejected) { setStatus(S.rejected, "bad"); $("send-fallback").hidden = true; return; }
@@ -415,24 +454,24 @@ async function submit(code) {
     setStatus("Please copy the code below and send it to the person who invited you.", ""); $("send-fallback").hidden = true; return;
   }
   const demo = {}; for (const k in S.demo) demo[k] = LABELS[k][S.demo[k]];
-  const dev = await deviceSig();
+  const dev = await deviceSig(); const em = S.email || ""; const srv = await srvVersion();
   const body = JSON.stringify({ v: 2, code, seed: S.seed, demo, minutes: Math.min(63, Math.round((S.tEnd - S.tStart) / 60000)), site: location.hostname + " | dev:" + dev,
-    participant: S.pcode || browserId(), comment: S.comment || "",
+    participant: S.pcode || browserId(), email: em, comment: mailComment(S.comment || "", em, srv),
     trials: plan.map((t, i) => ({ i, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: S.ratings[i] })) });
   setStatus("Sending your answers…", ""); $("retry-row").hidden = true;
   let j = null;
   try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); j = await r.json(); } catch (e) { j = null; }
-  if (j && j.ok) { S.sent = true; save(); markDone(); setStatus("Your answers have been received. Thank you! You can close this page.", "ok"); $("send-fallback").hidden = true; return; }
+  if (j && j.ok) { S.sent = true; save(); markDone(S.pcode); setStatus("Your answers have been received. Thank you! You can close this page.", "ok"); $("send-fallback").hidden = true; return; }
   if (j && /^participant/.test(j.error || "")) {
-    S.rejected = j.error === "participant taken" ? "It looks like you have already taken part on this device, so these answers were not recorded. Each person can take part only once."
+    S.rejected = j.error === "participant taken" ? "It looks like you have already taken part with this e-mail address, so these answers were not recorded. Each person can take part only once."
                                                  : "These answers could not be recorded. Please contact the person who invited you.";
-    markDone();
+    markDone(S.pcode);
     save(); $("send-fallback").hidden = true; setStatus(S.rejected, "bad"); return;
   }
   if (j) { setStatus("We could not send your answers automatically.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; return; }
   {
     try { await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
-      S.sent = true; save(); markDone(); setStatus("Your answers have been sent. Thank you! You can close this page.", "ok");
+      S.sent = true; save(); markDone(S.pcode); setStatus("Your answers have been sent. Thank you! You can close this page.", "ok");
     } catch (e2) { setStatus("We could not send your answers automatically.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; }
   }
 }
@@ -445,7 +484,7 @@ const LNEW = { af: "af2" };   // 14 Dec 2026: a new Afrikaans voice (phase1239) 
 const PROF = ["It is my first language", "Fluent", "I understand some", "Not at all", "Prefer not to say"]; const PROF_Q2 = 2;   // answers 0..2 also get the second question
 const EASY = ["A much easier", "A easier", "A slightly easier", "About the same", "B slightly easier", "B easier", "B much easier"];
 const EASYS = ["Much easier", "Easier", "Slightly easier", "About the same", "Slightly easier", "Easier", "Much easier"];
-let MODE = null; let LG = null; let lplan = null; let INVITED = "";
+let MODE = null; let LG = null; let lplan = null; let INVITED = ""; let BUSY = false;
 const lstore = { get() { try { return JSON.parse(localStorage.getItem("vab1_lang") || "null"); } catch (e) { return null; } },
                  set(v) { try { localStorage.setItem("vab1_lang", JSON.stringify(v)); } catch (e) {} } };
 function lsave() { lstore.set(LG); }
@@ -472,14 +511,16 @@ function encodeLang(k, part, demo) {
   let h = 2166136261 >>> 0; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   s += ALPH[h & 31] + ALPH[(h >>> 5) & 31]; return "VAB1-" + s.match(/.{1,4}/g).join("-");
 }
-function langBody(k, part, demo, participant, dev) {
+// the answer script before version 4 has no e-mail column: then the address also goes at the start of the comment (listening979_decode.py takes it out again)
+function mailComment(c, em, srv) { return em && !(srv >= 4) ? "[email: " + em + "]" + (c ? " " + c : "") : c; }
+function langBody(k, part, demo, participant, dev, em = "", srv = 4) {
   const p = makeLangPlan(part.seed, LANGS[k]); const labels = {}; for (const q in demo) labels[q] = LABELS[q][demo[q]];
   const trials = p.map((t, i) => ({ i, lang: k, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: part.ratings[i], clear: part.clear[i] === 7 ? null : part.clear[i], prof: PROF[part.prof] }));
   while (trials.length < 34) trials.push({ i: trials.length, kind: "pad", rating: 0 });
   return { v: 5, code: encodeLang(k, part, demo), seed: part.seed, demo: labels, minutes: Math.min(63, Math.round((part.tEnd - part.tStart) / 60000)),
-           site: location.hostname.slice(0, 32) + " | part:" + k + " | dev:" + dev, participant, comment: part.comment || "", trials };
+           site: location.hostname.slice(0, 32) + " | part:" + k + " | dev:" + dev, participant, email: em, comment: mailComment(part.comment || "", em, srv), trials };
 }
-async function langId(k) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("VAB1220|" + k + "|" + browserId())); return [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join(""); }
+async function langId(k, em) { return em ? hid("VAB1220|" + k + "|mail|" + em) : hid("VAB1220|" + k + "|" + browserId()); }   // without an address = a part begun before 15 Dec 2026
 function lpart() { return LG.parts[MODE]; }
 function lq2() { return lpart().prof <= PROF_Q2; }
 function names(list) { const n = list.map(k => LANGS[k].name); return n.length < 2 ? n.join("") : n.slice(0, -1).join(", ") + " and " + n[n.length - 1]; }
@@ -494,9 +535,11 @@ function offerMore() {
 }
 function lrail() { const n = lplan.length, k = lpart().ratings.length; $("rail").hidden = false; $("fill").style.width = (100 * k / n) + "%";
   $("raillbl").textContent = `${LANGS[MODE].name} · pair ${Math.min(k + 1, n)} of ${n} · about ${Math.max(1, Math.round((n - k) * (lq2() ? 30 : 24) / 60))} min left`; }
-function startLang(k) {                                                     // from the welcome page or the final page
-  stopAll(); if (!LG) LG = { demo: null, parts: {}, cur: null };
-  if (S && S.demo) LG.demo = S.demo;
+async function startLang(k) {                                               // from the welcome page or the final page (EMAIL is known by then)
+  stopAll(); if (!LG) LG = { demo: null, parts: {}, cur: null, email: EMAIL };
+  if (S && S.demo && S.email === EMAIL) LG.demo = S.demo;
+  LG.email = EMAIL;
+  if (!(await serverCheck(await langId(k, EMAIL)))) { lsave(); return showAlreadyDone(`Your ${LANGS[k].name} answers were already received for this e-mail address. Thank you!`); }
   MODE = k; LG.cur = k; lsave();
   if (!LG.demo) { $("about-err").hidden = true; show("v-about"); return; }
   langIntro();
@@ -508,7 +551,7 @@ function langIntro() {
 function beginLang() {
   const v = $("q-prof").value; if (v === "") { $("lang-err").hidden = false; return; }
   const a = new Uint32Array(1); try { crypto.getRandomValues(a); } catch (e) { a[0] = Math.floor(Math.random() * 4294967296); }
-  LG.parts[MODE] = { seed: a[0] & 0xFFFFFF, prof: +v, ratings: [], clear: [], comment: null, tStart: Date.now() }; lsave(); lnext();
+  LG.parts[MODE] = { seed: a[0] & 0xFFFFFF, prof: +v, ratings: [], clear: [], comment: null, tStart: Date.now(), email: EMAIL || LG.email || "" }; lsave(); lnext();
 }
 function lclip(text, sys) { return "audio/" + LANGS[MODE].clips[`${text}|${sys}`]; }
 function lnext() {
@@ -537,12 +580,12 @@ async function lsubmit(k) {
   const p = LG.parts[k]; const url = (window.LISTEN_CONFIG || {}).submitUrl || ""; const nm = LANGS[k].name;
   if (p.sent) { setStatus(`Your ${nm} answers have been received. Thank you!`, "ok"); return; }
   if (!url.startsWith("https://script.google.com/")) { setStatus("Please copy the code below and send it to the person who invited you.", ""); $("send-fallback").hidden = false; return; }
-  const body = JSON.stringify(langBody(k, p, LG.demo, await langId(k), await deviceSig()));
+  const em = p.email || ""; const body = JSON.stringify(langBody(k, p, LG.demo, await langId(k, em), await deviceSig(), em, await srvVersion()));
   setStatus("Sending your answers…", ""); $("retry-row").hidden = true; let j = null;
   const good = m => { p.sent = true; lsave(); $("send-fallback").hidden = true; setStatus(m, "ok"); };
   try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); j = await r.json(); } catch (e) { j = null; }
   if (j && j.ok) return good(`Your ${nm} answers have been received. Thank you! You can close this page.`);
-  if (j && j.error === "participant taken") return good(`Your ${nm} answers were already received from this device. Thank you!`);
+  if (j && j.error === "participant taken") return good(`Your ${nm} answers were already received for this e-mail address. Thank you!`);
   const bad = () => { setStatus("We could not send your answers automatically.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; };
   if (j) return bad();
   try { await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); good(`Your ${nm} answers have been sent. Thank you! You can close this page.`); } catch (e2) { bad(); }
@@ -552,14 +595,18 @@ function initLangs() {                                                      // r
   for (const e of document.querySelectorAll(".lgonly")) e.hidden = false; for (const e of document.querySelectorAll(".lgnames")) e.textContent = names(LKEYS);
   $("q-prof").innerHTML = `<option value="">Choose…</option>` + PROF.map((o, i) => `<option value="${i}">${o}</option>`).join("");
   $("w-langs").innerHTML = LKEYS.map(k => `<button type="button" class="ghost" data-lang="${k}" disabled>${LANGS[k].name} only</button>`).join("");
-  const go = e => { const b = e.target.closest("button[data-lang]"); if (!b || b.disabled) return;
-    if (b.dataset.lang === "en") { MODE = null; stopAll(); PENDING_CODE = browserId(); if (LG && LG.demo) for (const [k, id] of FIELDS) $(id).value = LG.demo[k]; show("v-about"); return; }
-    startLang(b.dataset.lang); };
+  const go = async e => { const b = e.target.closest("button[data-lang]"); if (!b || b.disabled || BUSY) return;
+    if (!$("v-welcome").hidden) { if (!takeEmail()) return; }                // the welcome page: the e-mail address first
+    else if (!EMAIL) { show("v-welcome"); $("start-err").textContent = "Please enter your e-mail address and tick the box first."; $("start-err").hidden = false; return; }
+    BUSY = true; try { await mailId();
+      if (b.dataset.lang === "en") { MODE = null; stopAll(); PENDING_CODE = EN_PID; if (!(await serverCheck(PENDING_CODE))) return showAlreadyDone();
+        if (LG && LG.demo && LG.email === EMAIL) for (const [k, id] of FIELDS) $(id).value = LG.demo[k]; show("v-about"); return; }
+      await startLang(b.dataset.lang); } finally { BUSY = false; } };
   $("w-langs").onclick = go; $("d-langs").onclick = go; $("b-lang").onclick = beginLang;
   $("consent").addEventListener("change", () => { for (const b of $("w-langs").children) b.disabled = !$("consent").checked; });
   LG = lstore.get();
   let q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); if (!LANGS[q] && LNEW[q]) q = LNEW[q];
-  if (LANGS[q]) { INVITED = q; $("invite").textContent = `You have been invited to the ${LANGS[q].name} part (about 4 minutes). Read the information below, tick the box at the end, then choose “${LANGS[q].name} only”.`; $("invite").hidden = false; }
+  if (LANGS[q]) { INVITED = q; $("invite").textContent = `You have been invited to the ${LANGS[q].name} part (about 4 minutes). Read the information below, enter your e-mail address and tick the box at the end, then choose “${LANGS[q].name} only”.`; $("invite").hidden = false; }
   return false;
 }
 
@@ -569,14 +616,22 @@ function init() {
   $("scale2").innerHTML = EASY.map((s, i) => `<button type="button" data-v="${i}" aria-pressed="false" aria-label="${s}" disabled><span class="s">${EASYS[i]}</span><span class="l">${s}</span></button>`).join(""); initLangs();
   PA = makePlayer($("pa"), $("sa"), $("ga"), "A"); PB = makePlayer($("pb"), $("sb"), $("gb"), "B"); PC = makePlayer($("b-check"), $("checkstate"), $("checkprog"), "");
   $("consent").onchange = () => { $("b-start").disabled = !$("consent").checked; };
-  $("b-start").onclick = () => { if (isDone()) return showAlreadyDone(); MODE = null; PENDING_CODE = browserId(); show("v-about"); };
+  $("b-start").onclick = async () => { if (BUSY || !takeEmail()) return; BUSY = true; $("b-start").disabled = true;
+    try { MODE = null; PENDING_CODE = await mailId(); if (!(await serverCheck(PENDING_CODE))) return showAlreadyDone();
+      if (LG && LG.demo && LG.email === EMAIL) for (const [k, id] of FIELDS) $(id).value = LG.demo[k]; show("v-about"); }
+    finally { BUSY = false; $("b-start").disabled = !$("consent").checked; } };
+  $("b-other").onclick = () => {                                           // a second listener on a shared device: start clean (everything before is sent)
+    if (!allSent()) return; stopAll(); S = null; plan = null; LG = null; MODE = null; EMAIL = ""; EN_PID = ""; PENDING_CODE = ""; store.set(null); lstore.set(null);
+    $("q-email").value = ""; $("consent").checked = false; $("b-start").disabled = true; for (const b of $("w-langs").children) b.disabled = true;
+    for (const [, id] of FIELDS) $(id).value = ""; $("start-err").hidden = true; $("b-other").hidden = true; codeVisible(false); show("v-welcome"); };
   $("comment").oninput = () => { $("comment-count").textContent = `${$("comment").value.length} / 3000`; };
   $("b-finish").onclick = () => { if (MODE) { lpart().comment = $("comment").value.slice(0, 3000); lsave(); return lfinish(); } S.comment = $("comment").value.slice(0, 3000); save(); finish(); };
   $("b-about").onclick = () => {
     const demo = {}; for (const [k, id] of FIELDS) { const v = $(id).value; if (v === "") { $("about-err").hidden = false; return; } demo[k] = +v; }
     if (MODE) { LG.demo = demo; lsave(); $("b-check-next").disabled = true; PC.load("audio/" + DATA.checkClip); show("v-check"); return; }
     const a = new Uint32Array(1); try { crypto.getRandomValues(a); } catch (e) { a[0] = Math.floor(Math.random() * 4294967296); }
-    S = { seed: a[0] & 0xFFFFFF, demo, ratings: [], tStart: Date.now(), lastBlock: null, pcode: PENDING_CODE }; plan = makePlan(S.seed); save();
+    S = { seed: a[0] & 0xFFFFFF, demo, ratings: [], tStart: Date.now(), lastBlock: null, pcode: PENDING_CODE, email: EMAIL }; plan = makePlan(S.seed); save();
+    if (LG && LG.email === EMAIL) { LG.demo = demo; lsave(); }
     PC.load("audio/" + DATA.checkClip); show("v-check");
   };
   $("b-check-next").onclick = () => { stopAll(); if (MODE) return langIntro(); next(); };
@@ -600,8 +655,8 @@ function init() {
     .catch(() => { const r = document.createRange(); r.selectNodeContents($("code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }); };
   const old = store.get();
   const oldOpen = old && old.seed != null && old.demo && !(old.tEnd);      // an unfinished English part always comes first
-  if (!oldOpen && LG && LG.cur && LANGS[LG.cur]) { if (old) S = old; MODE = LG.cur; if (LG.parts[MODE] && LG.demo) return lnext(); if (LG.demo) return langIntro(); MODE = null; LG.cur = null; lsave(); }
-  if (isDone() && !(old && old.sent)) return showAlreadyDone();
+  EMAIL = (oldOpen && old.email) || (LG && LG.cur && LG.email) || (old && old.email) || (LG && LG.email) || ""; if (EMAIL) mailId();   // never shown in the box: a shared device must not show someone else's address
+  if (!oldOpen && LG && LG.cur && LANGS[LG.cur]) { if (old) S = old; MODE = LG.cur; EMAIL = LG.email || EMAIL; if (LG.parts[MODE] && LG.demo) return lnext(); if (LG.demo) return langIntro(); MODE = null; LG.cur = null; lsave(); }
   if (old && old.seed != null && old.demo) { S = old; plan = makePlan(S.seed); if (S.ratings.length >= plan.length) return finish(); S.lastBlock = null; next(); return; }
   show("v-welcome");
 }

@@ -114,6 +114,7 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
 .langs { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 4px; }
 .ghost:disabled { opacity: .45; cursor: not-allowed; }
 .invite { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
 .q2 { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 16px; }
 .status { font-weight: 500; }
 .status.ok { color: var(--accent); }
@@ -180,8 +181,11 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
       <li>Your e-mail address is used <strong>only for this study</strong>: to make sure each person takes part once, and so that you can ask for your answers to be deleted. It is <strong>never shared, sold, published or used for advertising</strong>, and it never appears in any report.</li>
       <li>Your answers are <strong>strictly confidential</strong>. They are used only for this research and reported only as group results (for example, averages over all listeners).</li>
       <li>To help remove repeated entries, a scrambled device signature (a code made from general device settings such as screen size, language and time zone, which cannot identify you) is stored with your answers.</li>
-      <li>Taking part is voluntary. You can stop at any time, and nothing is sent until you finish. If you later want your answers deleted, tell the person who invited you.</li>
+      <li>Taking part is voluntary. You can stop at any time, and nothing is sent until you finish. If you later want your answers deleted, e-mail <a href="mailto:ani.tubai022@gmail.com">ani.tubai022@gmail.com</a> from the address you used here.</li>
     </ul>
+
+    <h2 class="sec">Questions or comments</h2>
+    <p>If you have any questions about the study, or anything you would like to tell us, please e-mail <a href="mailto:ani.tubai022@gmail.com">ani.tubai022@gmail.com</a>.</p>
 
     <div class="mailbox">
       <label for="q-email"><strong>Your e-mail address</strong></label>
@@ -278,8 +282,9 @@ a.sendlink { display: inline-block; text-decoration: none; border-radius: 8px; }
     <p class="muted">Your result code (it contains your answers and nothing else). Keep it in case sending fails:</p>
     <div class="code" id="code"></div>
     <div class="row"><button class="ghost" id="b-copy">Copy code</button><span class="muted" id="copied" hidden>Copied</span></div>
-    <p class="muted" id="send-fallback" hidden>If sending keeps failing, copy the code and send it to the person who invited you by message or email.</p>
+    <p class="muted" id="send-fallback" hidden>If sending keeps failing, copy the code and e-mail it to <a href="mailto:ani.tubai022@gmail.com">ani.tubai022@gmail.com</a>.</p>
     <p class="muted small">Your answers and your e-mail address are kept strictly confidential and used only for this research.</p>
+    <p class="muted small">Questions or comments? E-mail <a href="mailto:ani.tubai022@gmail.com">ani.tubai022@gmail.com</a>.</p>
     <div class="langs" id="more" hidden>
       <h2 class="sec">Would you like to do a little more?</h2>
       <p id="more-text">These parts are optional. Each has 8 pairs and takes about 4 minutes. You do not need to know the language.</p>
@@ -464,7 +469,7 @@ async function submit(code) {
   if (j && j.ok) { S.sent = true; save(); markDone(S.pcode); setStatus("Your answers have been received. Thank you! You can close this page.", "ok"); $("send-fallback").hidden = true; return; }
   if (j && /^participant/.test(j.error || "")) {
     S.rejected = j.error === "participant taken" ? "It looks like you have already taken part with this e-mail address, so these answers were not recorded. Each person can take part only once."
-                                                 : "These answers could not be recorded. Please contact the person who invited you.";
+                                                 : "These answers could not be recorded. Please e-mail ani.tubai022@gmail.com.";
     markDone(S.pcode);
     save(); $("send-fallback").hidden = true; setStatus(S.rejected, "bad"); return;
   }

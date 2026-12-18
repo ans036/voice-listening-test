@@ -10,6 +10,8 @@ A blind A/B listening study for a research project on speech synthesis. Listener
 that sounds more like a real person. It takes **about 15–20 minutes** in three short parts (normal speed, 1.5 times faster, 2 times
 faster), with a break between parts.
 
+Questions or comments: e-mail **ani.tubai022@gmail.com**.
+
 ## How the test works
 
 - **34 pairs, 5–15 seconds each.** Recording A plays first, then B; listeners can replay either and answer on a 7-point scale from

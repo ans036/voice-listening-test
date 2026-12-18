@@ -138,7 +138,7 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
 
     <h2 class="sec">What you will do</h2>
     <ol class="steps">
-      <li><strong>Your e-mail address</strong>, at the bottom of this page. It is the only personal detail we ask for.</li>
+      <li><strong>Your e-mail address</strong>, at the bottom of this page. It is the only detail we ask for that could identify you.</li>
       <li><strong>A few questions about you</strong> (about 1 minute): your age band, gender, any hearing difficulty, what you are listening on, how noisy the room is, your English, and how often you hear computer voices. Every question has a "Prefer not to say" option.</li>
       <li><strong>A short sound check</strong>: you play one recording and set a comfortable volume.</li>
       <li><strong>34 pairs of recordings</strong>, in three parts. In each pair, both recordings say exactly the same sentence at the same speed. Recording A plays first, then recording B. You then choose which one sounds more natural, and by how much.</li>
@@ -177,7 +177,7 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
 
     <h2 class="sec">Your privacy and confidentiality</h2>
     <ul class="facts">
-      <li><strong>The only personal detail we ask for is your e-mail address.</strong> We do not ask for your name or any account, and we do not record your IP address.</li>
+      <li><strong>Your e-mail address is the only detail we ask for that could identify you.</strong> The short questions about you (age band, gender, hearing and so on) each have a "Prefer not to say" option. We do not ask for your name or any account, and we do not record your IP address.</li>
       <li>Your e-mail address is used <strong>only for this study</strong>: to make sure each person takes part once, and so that you can ask for your answers to be deleted. It is <strong>never shared, sold, published or used for advertising</strong>, and it never appears in any report.</li>
       <li>Your answers are <strong>strictly confidential</strong>. They are used only for this research and reported only as group results (for example, averages over all listeners).</li>
       <li>To help remove repeated entries, a scrambled device signature (a code made from general device settings such as screen size, language and time zone, which cannot identify you) is stored with your answers.</li>
@@ -337,7 +337,7 @@ function makePlan(seed) {
   return [...b1, ...block("1.5", DATA.blocks["1.5"], DATA.fast, DATA.nF), ...block("2", DATA.blocks["2"], DATA.fast, DATA.nF)];
 }
 
-// ---- once per person (15 Dec 2026, the author): the listener's e-mail address is the only personal detail; one submission per address and part.
+// ---- once per person (15 Dec 2026, the author): the listener's e-mail address is the only identifying detail; one submission per address and part.
 // The participant ID the script keeps in its sheet "taken" is a one-way scramble of the address (SHA-256, 16 hex); the address itself goes with the answers.
 // A scrambled device signature is still sent for duplicate removal. browserId() stays only for answers begun before this change (no address). ----
 let PENDING_CODE = ""; let EMAIL = ""; let EN_PID = ""; let SRV = 0;      // SRV = the answer script's version (4 stores the address in its own column)

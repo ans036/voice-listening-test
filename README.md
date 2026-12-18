@@ -35,7 +35,7 @@ Direct links for speakers of a language:
 
 ## Privacy and confidentiality
 
-- **The only personal detail asked for is the listener's e-mail address.** No names or accounts are needed, and no IP addresses are recorded.
+- **The only detail asked for that could identify a listener is their e-mail address.** No names or accounts are needed, and no IP addresses are recorded.
 - The e-mail address is used only for this study: to make sure each person takes part once (one entry per address and part), and so that
   a listener can ask for their answers to be deleted. It is never shared, sold, published or used for advertising, and it never appears
   in any report.

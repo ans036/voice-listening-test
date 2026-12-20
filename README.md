@@ -43,6 +43,9 @@ Direct links for speakers of a language:
   "Prefer not to say" option.
 - A scrambled device signature (made from general settings such as screen size, language and time zone; it cannot identify anyone) is
   stored with the answers so that repeated entries can be removed in the analysis.
+- To keep out automated entries, the sound check asks listeners to type the numbers they hear in short recordings. The page can also use a
+  security check by Cloudflare (Turnstile); when it does, Cloudflare processes technical details of the browser and connection, such as the
+  IP address, only for that check, and the study never receives or stores them.
 - Answers are strictly confidential, used only for research, and reported only as group results.
 
 ## Credits

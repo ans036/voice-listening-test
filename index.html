@@ -119,6 +119,10 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
 .status { font-weight: 500; }
 .status.ok { color: var(--accent); }
 .status.bad { color: var(--warn); }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.hear { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+input.hearin { max-width: 10rem; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.robot { display: grid; gap: 8px; justify-items: start; }
 </style>
 </head>
 <body>
@@ -140,7 +144,7 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
     <ol class="steps">
       <li><strong>Your e-mail address</strong>, at the bottom of this page. It is the only detail we ask for that could identify you.</li>
       <li><strong>A few questions about you</strong> (about 1 minute): your age band, gender, any hearing difficulty, what you are listening on, how noisy the room is, your English, and how often you hear computer voices. Every question has a "Prefer not to say" option.</li>
-      <li><strong>A short sound check</strong>: you play one recording and set a comfortable volume.</li>
+      <li><strong>A short sound check</strong>: you play one recording and set a comfortable volume. Then you type the numbers you hear in one or two more short recordings; this keeps out automated entries.</li>
       <li><strong>34 pairs of recordings</strong>, in three parts. In each pair, both recordings say exactly the same sentence at the same speed. Recording A plays first, then recording B. You then choose which one sounds more natural, and by how much.</li>
       <li><strong>An optional comment</strong> at the end, where you can tell us anything you noticed.</li>
       <li><strong>Done.</strong> Your answers are sent automatically.</li>
@@ -181,6 +185,7 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
       <li>Your e-mail address is used <strong>only for this study</strong>: to make sure each person takes part once, and so that you can ask for your answers to be deleted. It is <strong>never shared, sold, published or used for advertising</strong>, and it never appears in any report.</li>
       <li>Your answers are <strong>strictly confidential</strong>. They are used only for this research and reported only as group results (for example, averages over all listeners).</li>
       <li>To help remove repeated entries, a scrambled device signature (a code made from general device settings such as screen size, language and time zone, which cannot identify you) is stored with your answers.</li>
+      <li id="p-cf">To keep out automated entries, this page uses a security check by Cloudflare (Turnstile). Cloudflare processes technical details of your browser and connection, such as your IP address, only for this check; we never receive or store them. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</li>
       <li>Taking part is voluntary. You can stop at any time, and nothing is sent until you finish. If you later want your answers deleted, e-mail <a href="mailto:ani.tubai022@gmail.com">ani.tubai022@gmail.com</a> from the address you used here.</li>
     </ul>
 
@@ -192,6 +197,7 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
       <input type="email" id="q-email" class="mailin" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" autocapitalize="off" placeholder="name@example.com">
       <span class="muted small">Used only for this research study and kept strictly confidential. Each e-mail address can take part once.</span>
     </div>
+    <div class="hp" aria-hidden="true"><label for="q-hp">Leave this field empty</label><input type="text" id="q-hp" name="vab-extra-field" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore></div>
     <label class="check"><input type="checkbox" id="consent"><span>I am 18 or older, I have read the information above, and I agree to take part. I understand that my answers and my e-mail address are used only for research and are kept confidential.</span></label>
     <div class="err" id="start-err" hidden></div>
     <button class="primary" id="b-start" disabled>Start the study</button>
@@ -224,6 +230,13 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
     <h2>Set a comfortable volume</h2>
     <p>Play this recording and adjust your volume so speech is clear and comfortable. Keep the volume the same for the rest of the study.</p>
     <div class="player" id="checkplayer"><div class="row"><button id="b-check">Play</button><span class="state" id="checkstate">Not played yet</span></div><div class="prog"><i id="checkprog"></i></div></div>
+    <div class="hear" id="hear" hidden>
+      <h2 class="sec">Listening check</h2>
+      <p>Play this recording and type the three numbers you hear. This shows that a person is listening.</p>
+      <div class="player" id="hearplayer"><div class="row"><button id="b-hear">Play</button><span class="state" id="hearstate">Not played yet</span></div><div class="prog"><i id="hearprog"></i></div></div>
+      <div class="row"><input id="q-hear" class="mailin hearin" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="for example 123" aria-label="The three numbers you heard"><button type="button" class="ghost" id="b-hear-ok">Check</button></div>
+      <p class="status" id="hear-msg" role="status" hidden></p>
+    </div>
     <button class="primary" id="b-check-next" disabled>Start the comparisons</button>
   </section>
 
@@ -289,14 +302,16 @@ a { color: var(--accent); text-underline-offset: 2px; overflow-wrap: anywhere; }
       <h2 class="sec">Would you like to do a little more?</h2>
       <p id="more-text">These parts are optional. Each has 8 pairs and takes about 4 minutes. You do not need to know the language.</p>
       <div class="row" id="d-langs"></div>
+      <div class="err" id="more-err" hidden></div>
     </div>
     <div class="row"><button type="button" class="ghost" id="b-other" hidden>Someone else wants to take part on this device</button></div>
   </section>
+  <div class="robot" id="ts-wrap"><p class="muted small" id="ts-note" hidden>One moment: checking that you are a person. If a box appears here, please tick it.</p><div id="ts-box"></div></div>
 </div>
 
 <script src="config.js"></script>
 <script>
-const DATA = {"blocks":{"1":[0,1,2,3,4,5,6,7],"1.5":[0,1,2,3,4,5,6],"2":[0,1,2,3,4,5,6,9]},"n1":14,"nF":9,"s1":["S00","S01","S02","S04","S05","S06","S09","S10","S11","S12","S13"],"fast":["F00","F01","F03","F05","F06","F07","F08","F09","F10","F11","F12","F13"],"anchor":"A00","anchorSys":8,"realSys":7,"clips":{"S00|1|0":"xqjhyr4s.flac","S00|1|1":"2yu4z9ac.flac","S00|1|2":"3zr6gg2h.flac","S00|1|3":"2mvmt3p7.flac","S00|1|4":"82vbs27x.flac","S00|1|5":"b8hyfg7n.flac","S00|1|6":"dgum7dxt.flac","S00|1|7":"cndge4wu.flac","S01|1|0":"cxz4bvr6.flac","S01|1|1":"ue3phsx4.flac","S01|1|2":"wpkwj643.flac","S01|1|3":"r82b5h8d.flac","S01|1|4":"2svnystt.flac","S01|1|5":"k2xywg5p.flac","S01|1|6":"uxjdatv5.flac","S01|1|7":"dp9ghbat.flac","S02|1|0":"4zqe5umk.flac","S02|1|1":"ecjykxab.flac","S02|1|2":"bf7jdhuh.flac","S02|1|3":"6jpfkqtz.flac","S02|1|4":"tr6e4ykk.flac","S02|1|5":"7r9ae838.flac","S02|1|6":"g7bqren7.flac","S02|1|7":"tezf2cb4.flac","S04|1|0":"v2wrck22.flac","S04|1|1":"7brmavgf.flac","S04|1|2":"7xf47va7.flac","S04|1|3":"p8y8a7pe.flac","S04|1|4":"4zu4gnhr.flac","S04|1|5":"74cyyxj6.flac","S04|1|6":"bwdxbuza.flac","S04|1|7":"3xjb2cec.flac","S05|1|0":"vxzyygbv.flac","S05|1|1":"3xhzxg8v.flac","S05|1|2":"55badu98.flac","S05|1|3":"zbe4vffq.flac","S05|1|4":"e67m7bsu.flac","S05|1|5":"mv2exaef.flac","S05|1|6":"2nybrb7z.flac","S05|1|7":"sq3cbyz5.flac","S06|1|0":"5ye94278.flac","S06|1|1":"er7dqf3d.flac","S06|1|2":"k7rrpay2.flac","S06|1|3":"9xx6ux2p.flac","S06|1|4":"kbp7erf8.flac","S06|1|5":"wp2yvb7k.flac","S06|1|6":"jtwjhd2c.flac","S06|1|7":"n9pvgd2j.flac","S09|1|0":"2tcn2mng.flac","S09|1|1":"xsw4kecs.flac","S09|1|2":"d5t5z5xy.flac","S09|1|3":"33mny3cf.flac","S09|1|4":"npe6p8vb.flac","S09|1|5":"x48y25t8.flac","S09|1|6":"5w6j68cd.flac","S09|1|7":"e32xfa9w.flac","S10|1|0":"vgx5ehk8.flac","S10|1|1":"kc2vnck4.flac","S10|1|2":"k3xgxmsm.flac","S10|1|3":"zj4wx6dr.flac","S10|1|4":"ne3tseuf.flac","S10|1|5":"239f6h6y.flac","S10|1|6":"mhk9mm5b.flac","S10|1|7":"da5sug4k.flac","S11|1|0":"qvf9t89j.flac","S11|1|1":"fjnynmh4.flac","S11|1|2":"nzbxhhhr.flac","S11|1|3":"f62bk9af.flac","S11|1|4":"3x5q7kzp.flac","S11|1|5":"5xuqs55c.flac","S11|1|6":"vkedec8w.flac","S11|1|7":"anx6cav9.flac","S12|1|0":"ksznuvdx.flac","S12|1|1":"h59w4jk9.flac","S12|1|2":"mrcf6v8k.flac","S12|1|3":"mz43shk2.flac","S12|1|4":"b2yzp4ky.flac","S12|1|5":"eytt43ww.flac","S12|1|6":"qb5kznqm.flac","S12|1|7":"rvnbptt9.flac","S13|1|0":"cevz46n6.flac","S13|1|1":"6u8h8xq5.flac","S13|1|2":"xtbz5xgx.flac","S13|1|3":"scjb6psg.flac","S13|1|4":"j5c4yhd6.flac","S13|1|5":"6cu9qjtg.flac","S13|1|6":"ew8fha5j.flac","S13|1|7":"ewzhts8z.flac","A00|1|7":"e6y9zfma.flac","A00|1|8":"fvsy4tdn.flac","F00|1.5|0":"xvcgykus.flac","F00|1.5|1":"tgh8dkwj.flac","F00|1.5|2":"p3qq2zkd.flac","F00|1.5|3":"652r4kp6.flac","F00|1.5|4":"vw2jzf5r.flac","F00|1.5|5":"6szudwxu.flac","F00|1.5|6":"nhmafgg2.flac","F00|2|0":"8guuq4wj.flac","F00|2|1":"m3sthm4e.flac","F00|2|2":"mujpn5nw.flac","F00|2|3":"bmztnrf4.flac","F00|2|4":"gmg2v3w3.flac","F00|2|5":"484a3dr8.flac","F00|2|6":"cbxnbdbh.flac","F01|1.5|0":"d2pty7dp.flac","F01|1.5|1":"dqjzgpuf.flac","F01|1.5|2":"8ysu99rs.flac","F01|1.5|3":"ugbueznp.flac","F01|1.5|4":"qruvu8e6.flac","F01|1.5|5":"aa4qwj6d.flac","F01|1.5|6":"kv88ycx3.flac","F01|2|0":"97zxgypu.flac","F01|2|1":"fnwj8gfr.flac","F01|2|2":"aksc6s6p.flac","F01|2|3":"zcumusn6.flac","F01|2|4":"w3d94ny2.flac","F01|2|5":"gzxvzu8p.flac","F01|2|6":"ed4thqty.flac","F03|1.5|0":"feg3wxhm.flac","F03|1.5|1":"8u9pznqf.flac","F03|1.5|2":"5axgupdq.flac","F03|1.5|3":"mkrc5ajb.flac","F03|1.5|4":"gf5qru6u.flac","F03|1.5|5":"gcwzpurw.flac","F03|1.5|6":"qk5js9v6.flac","F03|2|0":"ekrjr368.flac","F03|2|1":"me4b3u88.flac","F03|2|2":"c43tgpy3.flac","F03|2|3":"x9y67tv8.flac","F03|2|4":"9eerseks.flac","F03|2|5":"k2n55ppg.flac","F03|2|6":"a23harrk.flac","F05|1.5|0":"46tg7sq7.flac","F05|1.5|1":"9825z8fv.flac","F05|1.5|2":"3axhydyh.flac","F05|1.5|3":"hkdjhnyg.flac","F05|1.5|4":"xsks2uxy.flac","F05|1.5|5":"3kbr9m8u.flac","F05|1.5|6":"me66cpwa.flac","F05|2|0":"ttqn24rc.flac","F05|2|1":"3hmn9jjb.flac","F05|2|2":"st7c856h.flac","F05|2|3":"ndbjwcbz.flac","F05|2|4":"ywjerpkm.flac","F05|2|5":"rfhbycfq.flac","F05|2|6":"cq6wd7hv.flac","F06|1.5|0":"xpwpgvg2.flac","F06|1.5|1":"b2hj82vu.flac","F06|1.5|2":"sywchscj.flac","F06|1.5|3":"rxtxgpcm.flac","F06|1.5|4":"edqm4ase.flac","F06|1.5|5":"pq5z4esx.flac","F06|1.5|6":"vs2v37kh.flac","F06|2|0":"xd84v7bp.flac","F06|2|1":"6cktq89b.flac","F06|2|2":"wvqqecaf.flac","F06|2|3":"f9phbtyn.flac","F06|2|4":"r9fu6unb.flac","F06|2|5":"b73q3t3m.flac","F06|2|6":"nxq4uxbb.flac","F07|1.5|0":"wdxbmyrs.flac","F07|1.5|1":"pzxdbuxw.flac","F07|1.5|2":"tf3r7h3a.flac","F07|1.5|3":"jg5rzarr.flac","F07|1.5|4":"nn4r2q79.flac","F07|1.5|5":"udyzmgtg.flac","F07|1.5|6":"zhfvfufu.flac","F07|2|0":"agdutbqu.flac","F07|2|1":"5nphrfe4.flac","F07|2|2":"9rkm5ch3.flac","F07|2|3":"mevb8pta.flac","F07|2|4":"ajuuy6wk.flac","F07|2|5":"kywc5j3n.flac","F07|2|6":"d5zu299h.flac","F08|1.5|0":"rk34rgnd.flac","F08|1.5|1":"g4xbcvac.flac","F08|1.5|2":"hcb8upn5.flac","F08|1.5|3":"yhvp69rd.flac","F08|1.5|4":"s5twqsfb.flac","F08|1.5|5":"4tdfva9n.flac","F08|1.5|6":"htba3jxg.flac","F08|2|0":"7zpgrb68.flac","F08|2|1":"4hegk55e.flac","F08|2|2":"t3ztgj36.flac","F08|2|3":"mdgx4pmj.flac","F08|2|4":"4cjk7jsu.flac","F08|2|5":"akvnufyr.flac","F08|2|6":"zdurzkrw.flac","F09|1.5|0":"zw5pcj2k.flac","F09|1.5|1":"3adh69s4.flac","F09|1.5|2":"zgzg2d3c.flac","F09|1.5|3":"b8hf3hgw.flac","F09|1.5|4":"4pe9rgjn.flac","F09|1.5|5":"vjdw9xqm.flac","F09|1.5|6":"ecnduufc.flac","F09|2|0":"2nqysfvz.flac","F09|2|1":"nzbvsjpf.flac","F09|2|2":"sg6f6f4a.flac","F09|2|3":"9yw44p4t.flac","F09|2|4":"dk8z5j3z.flac","F09|2|5":"ydsavue6.flac","F09|2|6":"8rdskqgq.flac","F10|1.5|0":"b95werek.flac","F10|1.5|1":"xuucfbgf.flac","F10|1.5|2":"tm5rsjs2.flac","F10|1.5|3":"uw4ksy3k.flac","F10|1.5|4":"g4ptr45w.flac","F10|1.5|5":"pf2k2s48.flac","F10|1.5|6":"spvvfpne.flac","F10|2|0":"at3qyx2t.flac","F10|2|1":"c6axy4fa.flac","F10|2|2":"rfrcp9yp.flac","F10|2|3":"w9kbxsuq.flac","F10|2|4":"u3qjwkv5.flac","F10|2|5":"wmp9wd33.flac","F10|2|6":"gunbeu5t.flac","F11|1.5|0":"3nqhfh4y.flac","F11|1.5|1":"qwemdb63.flac","F11|1.5|2":"naq6kz7f.flac","F11|1.5|3":"wwhh393m.flac","F11|1.5|4":"2y4y9rpe.flac","F11|1.5|5":"xg75eyv4.flac","F11|1.5|6":"7rcb2sz7.flac","F11|2|0":"grqamzng.flac","F11|2|1":"edq752q8.flac","F11|2|2":"4yn6fvnu.flac","F11|2|3":"pru562vx.flac","F11|2|4":"77mws8m4.flac","F11|2|5":"2ptyue8a.flac","F11|2|6":"brm56p4x.flac","F12|1.5|0":"xsnvbcpu.flac","F12|1.5|1":"y24xgy9x.flac","F12|1.5|2":"ukpg6g3c.flac","F12|1.5|3":"bgvb47v4.flac","F12|1.5|4":"ctqyg7c5.flac","F12|1.5|5":"a983v5g4.flac","F12|1.5|6":"hhqp93he.flac","F12|2|0":"d43c2nz7.flac","F12|2|1":"r8s5njb5.flac","F12|2|2":"ktmuwacq.flac","F12|2|3":"2xu7zwtu.flac","F12|2|4":"f98pdz6t.flac","F12|2|5":"m22643rk.flac","F12|2|6":"gkred46z.flac","F13|1.5|0":"8ehsz8sd.flac","F13|1.5|1":"p3g4etm9.flac","F13|1.5|2":"qcf8d95k.flac","F13|1.5|3":"c2wdgjzw.flac","F13|1.5|4":"85wnhpp9.flac","F13|1.5|5":"nzka8ve5.flac","F13|1.5|6":"4mwn98zc.flac","F13|2|0":"4uf3hx9a.flac","F13|2|1":"u3n9tpsh.flac","F13|2|2":"6e3de4rk.flac","F13|2|3":"nwanrfen.flac","F13|2|4":"gf9tcjuk.flac","F13|2|5":"65m8224s.flac","F13|2|6":"x3ykzqmp.flac","F00|2|9":"dftypyet.flac","F01|2|9":"7me9mjcg.flac","F03|2|9":"yk4p28zb.flac","F05|2|9":"yntsdwyu.flac","F06|2|9":"es4mu6zc.flac","F07|2|9":"hfq3t6yu.flac","F08|2|9":"ec9btqed.flac","F09|2|9":"uarw2c2u.flac","F10|2|9":"g24cvc3p.flac","F11|2|9":"k2kc8j9z.flac","F12|2|9":"2ex7wf85.flac","F13|2|9":"pcs327p6.flac"},"checkClip":"e6y9zfma.flac","langs":{"jv":{"name":"Javanese","credit":"The real recordings come from an open Javanese speech collection by Google (OpenSLR 41, CC BY-SA 4.0).","nSys":4,"texts":["JV00","JV01","JV02","JV03","JV04","JV05","JV06","JV07"],"anchor":"JVA","clips":{"JV00|0":"wwtx3dgc2k4h.flac","JV00|1":"w8nafx9jzq6v.flac","JV00|2":"q8pc9db6sv93.flac","JV00|3":"rw93tr66zmt2.flac","JV01|0":"s79saqe3gwut.flac","JV01|1":"78mydmxv3q7u.flac","JV01|2":"vxat3dsdrshw.flac","JV01|3":"mevdyywacg46.flac","JV02|0":"ndh494f4cqeh.flac","JV02|1":"ejj74e5wu8fj.flac","JV02|2":"qkf6d8h56gk3.flac","JV02|3":"y7zp94dmp3eq.flac","JV03|0":"ccbvyqdurwek.flac","JV03|1":"vr4bejevwq9k.flac","JV03|2":"46b3gjfeu8fc.flac","JV03|3":"6ngsw8kzjxee.flac","JV04|0":"t49rbr7w9veh.flac","JV04|1":"3ayujn6unwcn.flac","JV04|2":"n5bw5rdch545.flac","JV04|3":"kk9x3pfs3vwg.flac","JV05|0":"xjqyp9dwwpkz.flac","JV05|1":"6rvuvd9t3exs.flac","JV05|2":"trupamxtcqsa.flac","JV05|3":"bgvfaxb7n43y.flac","JV06|0":"qxrreza96jfb.flac","JV06|1":"3tb7wahx5vg2.flac","JV06|2":"sun9q5tffm3p.flac","JV06|3":"cw8jjv4bfta5.flac","JV07|0":"96f895msdpur.flac","JV07|1":"r4gewnpw4tus.flac","JV07|2":"mncbwhd7wu5t.flac","JV07|3":"pbzwnrdu6yjz.flac","JVA|3":"ggmh2k4krer8.flac","JVA|4":"wdea6yfsmygz.flac"}},"af2":{"name":"Afrikaans","credit":"The real recordings come from an open Afrikaans speech collection by Google (OpenSLR 32, CC BY-SA 4.0).","nSys":3,"texts":["AF00","AF01","AF02","AF03","AF04","AF05","AF06","AF07"],"anchor":"AFA","clips":{"AF00|0":"rysxggcwjmwp.flac","AF00|1":"gd4zn7nqgmqr.flac","AF00|2":"q2h2aayjapwb.flac","AF01|0":"33q4zzd7k4w9.flac","AF01|1":"4qy32pxc5q46.flac","AF01|2":"727eh7zndexg.flac","AF02|0":"c4h6qwwrbqsf.flac","AF02|1":"npun3re7ycse.flac","AF02|2":"c3cw6bdspt5g.flac","AF03|0":"eu8caxuufrck.flac","AF03|1":"e3cwkkyskqjf.flac","AF03|2":"6bk9kakx7q2u.flac","AF04|0":"qwxs4hbabvf4.flac","AF04|1":"2sqjwnqb2wzw.flac","AF04|2":"7etdm2jm36sx.flac","AF05|0":"4xugjw2stqsm.flac","AF05|1":"f9zr2uuthurx.flac","AF05|2":"gkb5me7ub8w2.flac","AF06|0":"weweb2mzjed6.flac","AF06|1":"pnwzjbsg7ht2.flac","AF06|2":"uqxwb3gpmasv.flac","AF07|0":"qxun978twxr6.flac","AF07|1":"qxghenbgdtva.flac","AF07|2":"h65bfj3mmce6.flac","AFA|2":"fze23k2f9vcy.flac","AFA|3":"4r9zxa8jqfja.flac"}},"yo":{"name":"Yoruba","credit":"The real recordings come from an open Yoruba speech collection by Google (OpenSLR 86, CC BY-SA 4.0).","nSys":3,"texts":["YO00","YO01","YO02","YO03","YO04","YO05","YO06","YO07"],"anchor":"YOA","clips":{"YO00|0":"5b7rrzg53w9b.flac","YO00|1":"yspstp25mqyy.flac","YO00|2":"q6z9khgn32jc.flac","YO01|0":"227yjmgh5urj.flac","YO01|1":"q5h7hkufedp4.flac","YO01|2":"mgvqemm897rz.flac","YO02|0":"tfefwc4822js.flac","YO02|1":"yf8r7p8ga3qf.flac","YO02|2":"rb5998ub6nbc.flac","YO03|0":"zxtxhnxeskm2.flac","YO03|1":"vbpw8xv4tc9n.flac","YO03|2":"69by2hk2rqpt.flac","YO04|0":"nxhnuv4xqrax.flac","YO04|1":"2f3nr5mvw5j7.flac","YO04|2":"cszxtpgq9kdt.flac","YO05|0":"87xw8bhbqf6m.flac","YO05|1":"385m4psckmj7.flac","YO05|2":"rwac84c86r5f.flac","YO06|0":"kty48nv637a6.flac","YO06|1":"5vxytdsvp9uj.flac","YO06|2":"rg4z4b42tzyk.flac","YO07|0":"6nja2qwg8zt5.flac","YO07|1":"98ya3gtvje4y.flac","YO07|2":"8juq7cc9ntkq.flac","YOA|2":"aqvxdhp3schw.flac","YOA|3":"gzrx4jpku5rs.flac"}}}};
+const DATA = {"blocks":{"1":[0,1,2,3,4,5,6,7],"1.5":[0,1,2,3,4,5,6],"2":[0,1,2,3,4,5,6,9]},"n1":14,"nF":9,"s1":["S00","S01","S02","S04","S05","S06","S09","S10","S11","S12","S13"],"fast":["F00","F01","F03","F05","F06","F07","F08","F09","F10","F11","F12","F13"],"anchor":"A00","anchorSys":8,"realSys":7,"clips":{"S00|1|0":"xqjhyr4s.flac","S00|1|1":"2yu4z9ac.flac","S00|1|2":"3zr6gg2h.flac","S00|1|3":"2mvmt3p7.flac","S00|1|4":"82vbs27x.flac","S00|1|5":"b8hyfg7n.flac","S00|1|6":"dgum7dxt.flac","S00|1|7":"cndge4wu.flac","S01|1|0":"cxz4bvr6.flac","S01|1|1":"ue3phsx4.flac","S01|1|2":"wpkwj643.flac","S01|1|3":"r82b5h8d.flac","S01|1|4":"2svnystt.flac","S01|1|5":"k2xywg5p.flac","S01|1|6":"uxjdatv5.flac","S01|1|7":"dp9ghbat.flac","S02|1|0":"4zqe5umk.flac","S02|1|1":"ecjykxab.flac","S02|1|2":"bf7jdhuh.flac","S02|1|3":"6jpfkqtz.flac","S02|1|4":"tr6e4ykk.flac","S02|1|5":"7r9ae838.flac","S02|1|6":"g7bqren7.flac","S02|1|7":"tezf2cb4.flac","S04|1|0":"v2wrck22.flac","S04|1|1":"7brmavgf.flac","S04|1|2":"7xf47va7.flac","S04|1|3":"p8y8a7pe.flac","S04|1|4":"4zu4gnhr.flac","S04|1|5":"74cyyxj6.flac","S04|1|6":"bwdxbuza.flac","S04|1|7":"3xjb2cec.flac","S05|1|0":"vxzyygbv.flac","S05|1|1":"3xhzxg8v.flac","S05|1|2":"55badu98.flac","S05|1|3":"zbe4vffq.flac","S05|1|4":"e67m7bsu.flac","S05|1|5":"mv2exaef.flac","S05|1|6":"2nybrb7z.flac","S05|1|7":"sq3cbyz5.flac","S06|1|0":"5ye94278.flac","S06|1|1":"er7dqf3d.flac","S06|1|2":"k7rrpay2.flac","S06|1|3":"9xx6ux2p.flac","S06|1|4":"kbp7erf8.flac","S06|1|5":"wp2yvb7k.flac","S06|1|6":"jtwjhd2c.flac","S06|1|7":"n9pvgd2j.flac","S09|1|0":"2tcn2mng.flac","S09|1|1":"xsw4kecs.flac","S09|1|2":"d5t5z5xy.flac","S09|1|3":"33mny3cf.flac","S09|1|4":"npe6p8vb.flac","S09|1|5":"x48y25t8.flac","S09|1|6":"5w6j68cd.flac","S09|1|7":"e32xfa9w.flac","S10|1|0":"vgx5ehk8.flac","S10|1|1":"kc2vnck4.flac","S10|1|2":"k3xgxmsm.flac","S10|1|3":"zj4wx6dr.flac","S10|1|4":"ne3tseuf.flac","S10|1|5":"239f6h6y.flac","S10|1|6":"mhk9mm5b.flac","S10|1|7":"da5sug4k.flac","S11|1|0":"qvf9t89j.flac","S11|1|1":"fjnynmh4.flac","S11|1|2":"nzbxhhhr.flac","S11|1|3":"f62bk9af.flac","S11|1|4":"3x5q7kzp.flac","S11|1|5":"5xuqs55c.flac","S11|1|6":"vkedec8w.flac","S11|1|7":"anx6cav9.flac","S12|1|0":"ksznuvdx.flac","S12|1|1":"h59w4jk9.flac","S12|1|2":"mrcf6v8k.flac","S12|1|3":"mz43shk2.flac","S12|1|4":"b2yzp4ky.flac","S12|1|5":"eytt43ww.flac","S12|1|6":"qb5kznqm.flac","S12|1|7":"rvnbptt9.flac","S13|1|0":"cevz46n6.flac","S13|1|1":"6u8h8xq5.flac","S13|1|2":"xtbz5xgx.flac","S13|1|3":"scjb6psg.flac","S13|1|4":"j5c4yhd6.flac","S13|1|5":"6cu9qjtg.flac","S13|1|6":"ew8fha5j.flac","S13|1|7":"ewzhts8z.flac","A00|1|7":"e6y9zfma.flac","A00|1|8":"fvsy4tdn.flac","F00|1.5|0":"xvcgykus.flac","F00|1.5|1":"tgh8dkwj.flac","F00|1.5|2":"p3qq2zkd.flac","F00|1.5|3":"652r4kp6.flac","F00|1.5|4":"vw2jzf5r.flac","F00|1.5|5":"6szudwxu.flac","F00|1.5|6":"nhmafgg2.flac","F00|2|0":"8guuq4wj.flac","F00|2|1":"m3sthm4e.flac","F00|2|2":"mujpn5nw.flac","F00|2|3":"bmztnrf4.flac","F00|2|4":"gmg2v3w3.flac","F00|2|5":"484a3dr8.flac","F00|2|6":"cbxnbdbh.flac","F01|1.5|0":"d2pty7dp.flac","F01|1.5|1":"dqjzgpuf.flac","F01|1.5|2":"8ysu99rs.flac","F01|1.5|3":"ugbueznp.flac","F01|1.5|4":"qruvu8e6.flac","F01|1.5|5":"aa4qwj6d.flac","F01|1.5|6":"kv88ycx3.flac","F01|2|0":"97zxgypu.flac","F01|2|1":"fnwj8gfr.flac","F01|2|2":"aksc6s6p.flac","F01|2|3":"zcumusn6.flac","F01|2|4":"w3d94ny2.flac","F01|2|5":"gzxvzu8p.flac","F01|2|6":"ed4thqty.flac","F03|1.5|0":"feg3wxhm.flac","F03|1.5|1":"8u9pznqf.flac","F03|1.5|2":"5axgupdq.flac","F03|1.5|3":"mkrc5ajb.flac","F03|1.5|4":"gf5qru6u.flac","F03|1.5|5":"gcwzpurw.flac","F03|1.5|6":"qk5js9v6.flac","F03|2|0":"ekrjr368.flac","F03|2|1":"me4b3u88.flac","F03|2|2":"c43tgpy3.flac","F03|2|3":"x9y67tv8.flac","F03|2|4":"9eerseks.flac","F03|2|5":"k2n55ppg.flac","F03|2|6":"a23harrk.flac","F05|1.5|0":"46tg7sq7.flac","F05|1.5|1":"9825z8fv.flac","F05|1.5|2":"3axhydyh.flac","F05|1.5|3":"hkdjhnyg.flac","F05|1.5|4":"xsks2uxy.flac","F05|1.5|5":"3kbr9m8u.flac","F05|1.5|6":"me66cpwa.flac","F05|2|0":"ttqn24rc.flac","F05|2|1":"3hmn9jjb.flac","F05|2|2":"st7c856h.flac","F05|2|3":"ndbjwcbz.flac","F05|2|4":"ywjerpkm.flac","F05|2|5":"rfhbycfq.flac","F05|2|6":"cq6wd7hv.flac","F06|1.5|0":"xpwpgvg2.flac","F06|1.5|1":"b2hj82vu.flac","F06|1.5|2":"sywchscj.flac","F06|1.5|3":"rxtxgpcm.flac","F06|1.5|4":"edqm4ase.flac","F06|1.5|5":"pq5z4esx.flac","F06|1.5|6":"vs2v37kh.flac","F06|2|0":"xd84v7bp.flac","F06|2|1":"6cktq89b.flac","F06|2|2":"wvqqecaf.flac","F06|2|3":"f9phbtyn.flac","F06|2|4":"r9fu6unb.flac","F06|2|5":"b73q3t3m.flac","F06|2|6":"nxq4uxbb.flac","F07|1.5|0":"wdxbmyrs.flac","F07|1.5|1":"pzxdbuxw.flac","F07|1.5|2":"tf3r7h3a.flac","F07|1.5|3":"jg5rzarr.flac","F07|1.5|4":"nn4r2q79.flac","F07|1.5|5":"udyzmgtg.flac","F07|1.5|6":"zhfvfufu.flac","F07|2|0":"agdutbqu.flac","F07|2|1":"5nphrfe4.flac","F07|2|2":"9rkm5ch3.flac","F07|2|3":"mevb8pta.flac","F07|2|4":"ajuuy6wk.flac","F07|2|5":"kywc5j3n.flac","F07|2|6":"d5zu299h.flac","F08|1.5|0":"rk34rgnd.flac","F08|1.5|1":"g4xbcvac.flac","F08|1.5|2":"hcb8upn5.flac","F08|1.5|3":"yhvp69rd.flac","F08|1.5|4":"s5twqsfb.flac","F08|1.5|5":"4tdfva9n.flac","F08|1.5|6":"htba3jxg.flac","F08|2|0":"7zpgrb68.flac","F08|2|1":"4hegk55e.flac","F08|2|2":"t3ztgj36.flac","F08|2|3":"mdgx4pmj.flac","F08|2|4":"4cjk7jsu.flac","F08|2|5":"akvnufyr.flac","F08|2|6":"zdurzkrw.flac","F09|1.5|0":"zw5pcj2k.flac","F09|1.5|1":"3adh69s4.flac","F09|1.5|2":"zgzg2d3c.flac","F09|1.5|3":"b8hf3hgw.flac","F09|1.5|4":"4pe9rgjn.flac","F09|1.5|5":"vjdw9xqm.flac","F09|1.5|6":"ecnduufc.flac","F09|2|0":"2nqysfvz.flac","F09|2|1":"nzbvsjpf.flac","F09|2|2":"sg6f6f4a.flac","F09|2|3":"9yw44p4t.flac","F09|2|4":"dk8z5j3z.flac","F09|2|5":"ydsavue6.flac","F09|2|6":"8rdskqgq.flac","F10|1.5|0":"b95werek.flac","F10|1.5|1":"xuucfbgf.flac","F10|1.5|2":"tm5rsjs2.flac","F10|1.5|3":"uw4ksy3k.flac","F10|1.5|4":"g4ptr45w.flac","F10|1.5|5":"pf2k2s48.flac","F10|1.5|6":"spvvfpne.flac","F10|2|0":"at3qyx2t.flac","F10|2|1":"c6axy4fa.flac","F10|2|2":"rfrcp9yp.flac","F10|2|3":"w9kbxsuq.flac","F10|2|4":"u3qjwkv5.flac","F10|2|5":"wmp9wd33.flac","F10|2|6":"gunbeu5t.flac","F11|1.5|0":"3nqhfh4y.flac","F11|1.5|1":"qwemdb63.flac","F11|1.5|2":"naq6kz7f.flac","F11|1.5|3":"wwhh393m.flac","F11|1.5|4":"2y4y9rpe.flac","F11|1.5|5":"xg75eyv4.flac","F11|1.5|6":"7rcb2sz7.flac","F11|2|0":"grqamzng.flac","F11|2|1":"edq752q8.flac","F11|2|2":"4yn6fvnu.flac","F11|2|3":"pru562vx.flac","F11|2|4":"77mws8m4.flac","F11|2|5":"2ptyue8a.flac","F11|2|6":"brm56p4x.flac","F12|1.5|0":"xsnvbcpu.flac","F12|1.5|1":"y24xgy9x.flac","F12|1.5|2":"ukpg6g3c.flac","F12|1.5|3":"bgvb47v4.flac","F12|1.5|4":"ctqyg7c5.flac","F12|1.5|5":"a983v5g4.flac","F12|1.5|6":"hhqp93he.flac","F12|2|0":"d43c2nz7.flac","F12|2|1":"r8s5njb5.flac","F12|2|2":"ktmuwacq.flac","F12|2|3":"2xu7zwtu.flac","F12|2|4":"f98pdz6t.flac","F12|2|5":"m22643rk.flac","F12|2|6":"gkred46z.flac","F13|1.5|0":"8ehsz8sd.flac","F13|1.5|1":"p3g4etm9.flac","F13|1.5|2":"qcf8d95k.flac","F13|1.5|3":"c2wdgjzw.flac","F13|1.5|4":"85wnhpp9.flac","F13|1.5|5":"nzka8ve5.flac","F13|1.5|6":"4mwn98zc.flac","F13|2|0":"4uf3hx9a.flac","F13|2|1":"u3n9tpsh.flac","F13|2|2":"6e3de4rk.flac","F13|2|3":"nwanrfen.flac","F13|2|4":"gf9tcjuk.flac","F13|2|5":"65m8224s.flac","F13|2|6":"x3ykzqmp.flac","F00|2|9":"dftypyet.flac","F01|2|9":"7me9mjcg.flac","F03|2|9":"yk4p28zb.flac","F05|2|9":"yntsdwyu.flac","F06|2|9":"es4mu6zc.flac","F07|2|9":"hfq3t6yu.flac","F08|2|9":"ec9btqed.flac","F09|2|9":"uarw2c2u.flac","F10|2|9":"g24cvc3p.flac","F11|2|9":"k2kc8j9z.flac","F12|2|9":"2ex7wf85.flac","F13|2|9":"pcs327p6.flac"},"checkClip":"e6y9zfma.flac","langs":{"jv":{"name":"Javanese","credit":"The real recordings come from an open Javanese speech collection by Google (OpenSLR 41, CC BY-SA 4.0).","nSys":4,"texts":["JV00","JV01","JV02","JV03","JV04","JV05","JV06","JV07"],"anchor":"JVA","clips":{"JV00|0":"wwtx3dgc2k4h.flac","JV00|1":"w8nafx9jzq6v.flac","JV00|2":"q8pc9db6sv93.flac","JV00|3":"rw93tr66zmt2.flac","JV01|0":"s79saqe3gwut.flac","JV01|1":"78mydmxv3q7u.flac","JV01|2":"vxat3dsdrshw.flac","JV01|3":"mevdyywacg46.flac","JV02|0":"ndh494f4cqeh.flac","JV02|1":"ejj74e5wu8fj.flac","JV02|2":"qkf6d8h56gk3.flac","JV02|3":"y7zp94dmp3eq.flac","JV03|0":"ccbvyqdurwek.flac","JV03|1":"vr4bejevwq9k.flac","JV03|2":"46b3gjfeu8fc.flac","JV03|3":"6ngsw8kzjxee.flac","JV04|0":"t49rbr7w9veh.flac","JV04|1":"3ayujn6unwcn.flac","JV04|2":"n5bw5rdch545.flac","JV04|3":"kk9x3pfs3vwg.flac","JV05|0":"xjqyp9dwwpkz.flac","JV05|1":"6rvuvd9t3exs.flac","JV05|2":"trupamxtcqsa.flac","JV05|3":"bgvfaxb7n43y.flac","JV06|0":"qxrreza96jfb.flac","JV06|1":"3tb7wahx5vg2.flac","JV06|2":"sun9q5tffm3p.flac","JV06|3":"cw8jjv4bfta5.flac","JV07|0":"96f895msdpur.flac","JV07|1":"r4gewnpw4tus.flac","JV07|2":"mncbwhd7wu5t.flac","JV07|3":"pbzwnrdu6yjz.flac","JVA|3":"ggmh2k4krer8.flac","JVA|4":"wdea6yfsmygz.flac"}},"af2":{"name":"Afrikaans","credit":"The real recordings come from an open Afrikaans speech collection by Google (OpenSLR 32, CC BY-SA 4.0).","nSys":3,"texts":["AF00","AF01","AF02","AF03","AF04","AF05","AF06","AF07"],"anchor":"AFA","clips":{"AF00|0":"rysxggcwjmwp.flac","AF00|1":"gd4zn7nqgmqr.flac","AF00|2":"q2h2aayjapwb.flac","AF01|0":"33q4zzd7k4w9.flac","AF01|1":"4qy32pxc5q46.flac","AF01|2":"727eh7zndexg.flac","AF02|0":"c4h6qwwrbqsf.flac","AF02|1":"npun3re7ycse.flac","AF02|2":"c3cw6bdspt5g.flac","AF03|0":"eu8caxuufrck.flac","AF03|1":"e3cwkkyskqjf.flac","AF03|2":"6bk9kakx7q2u.flac","AF04|0":"qwxs4hbabvf4.flac","AF04|1":"2sqjwnqb2wzw.flac","AF04|2":"7etdm2jm36sx.flac","AF05|0":"4xugjw2stqsm.flac","AF05|1":"f9zr2uuthurx.flac","AF05|2":"gkb5me7ub8w2.flac","AF06|0":"weweb2mzjed6.flac","AF06|1":"pnwzjbsg7ht2.flac","AF06|2":"uqxwb3gpmasv.flac","AF07|0":"qxun978twxr6.flac","AF07|1":"qxghenbgdtva.flac","AF07|2":"h65bfj3mmce6.flac","AFA|2":"fze23k2f9vcy.flac","AFA|3":"4r9zxa8jqfja.flac"}},"yo":{"name":"Yoruba","credit":"The real recordings come from an open Yoruba speech collection by Google (OpenSLR 86, CC BY-SA 4.0).","nSys":3,"texts":["YO00","YO01","YO02","YO03","YO04","YO05","YO06","YO07"],"anchor":"YOA","clips":{"YO00|0":"5b7rrzg53w9b.flac","YO00|1":"yspstp25mqyy.flac","YO00|2":"q6z9khgn32jc.flac","YO01|0":"227yjmgh5urj.flac","YO01|1":"q5h7hkufedp4.flac","YO01|2":"mgvqemm897rz.flac","YO02|0":"tfefwc4822js.flac","YO02|1":"yf8r7p8ga3qf.flac","YO02|2":"rb5998ub6nbc.flac","YO03|0":"zxtxhnxeskm2.flac","YO03|1":"vbpw8xv4tc9n.flac","YO03|2":"69by2hk2rqpt.flac","YO04|0":"nxhnuv4xqrax.flac","YO04|1":"2f3nr5mvw5j7.flac","YO04|2":"cszxtpgq9kdt.flac","YO05|0":"87xw8bhbqf6m.flac","YO05|1":"385m4psckmj7.flac","YO05|2":"rwac84c86r5f.flac","YO06|0":"kty48nv637a6.flac","YO06|1":"5vxytdsvp9uj.flac","YO06|2":"rg4z4b42tzyk.flac","YO07|0":"6nja2qwg8zt5.flac","YO07|1":"98ya3gtvje4y.flac","YO07|2":"8juq7cc9ntkq.flac","YOA|2":"aqvxdhp3schw.flac","YOA|3":"gzrx4jpku5rs.flac"}}},"hear":["hp81abmkznve.flac","kjsz5sf3fvvc.flac","dhsfejp3ntjj.flac","ez6b2cjms5gh.flac","8d6j4axg3aqe.flac","nxkatn9jxzbw.flac","kgefm8ec0957.flac","8gf3dj8qkg8e.flac","1jf62jcx30q2.flac","ra6c7gbcw3sp.flac","qkgfwh4ee0ee.flac","8ahbjq47w05v.flac","w341y0x9fp30.flac","xxpm6tyn9bde.flac","73mvcbk3w0jm.flac","rnzv2v3rts5w.flac","62w84yq482dz.flac","a0wr1gajg6nc.flac","n20kkyrk674y.flac","na52dfnavxry.flac","4np8kybdrk9a.flac","zrawn3ex7bz4.flac","ja4ffjwbga5z.flac","kts25n47q2zy.flac","6f1hcp59tjng.flac","208wtskt0pvw.flac","zjkzw5mzjkjk.flac","m7wbe8bnd0xw.flac","dkd2129cs451.flac","y36k0r7mtv50.flac"],"hearSalt":"VAB979hear","hearTag":[12,6,4,9,6,11,5,8,2,15,14,8,15,13,10,4,10,2,12,5,1,13,9,12,7,1,8,14,14,7]};
 const Q = {
   age: ["18 to 24", "25 to 34", "35 to 44", "45 to 54", "55 to 64", "65 or over", "Prefer not to say"],
   gender: ["Woman", "Man", "Non-binary", "Another gender identity", "Prefer not to say"],
@@ -379,6 +394,109 @@ async function deviceSig() {                                             // brow
 function markDone(id) { const L = doneIds(); if (id && !L.includes(id)) L.push(id); try { localStorage.setItem("vab_done_ids", JSON.stringify(L)); } catch (e) {} }
 function isDone() { return !!(EN_PID && doneIds().includes(EN_PID)); }     // this address has finished the English part on this device
 
+// ---- protection against automated entries (20 Dec 2026, the author; answer script version 5): a robot check (Cloudflare Turnstile, site key in
+// config.js), then a pass signed by the answer script for each part (it records when the part began, by the script's own clock), and a listening
+// check in the sound check (three spoken numbers; the numbers are only in the answer script). With an older answer script (version < 5) none of
+// this is used and the page works as before. One pass per e-mail address and part, kept in this browser ("vab_tk") so that a part can be resumed. ----
+const CFG = window.LISTEN_CONFIG || {}; const SITEKEY = String(CFG.turnstileSiteKey || "");
+let TS_TOKEN = ""; let TS_WID = null; let TS_WAIT = [];
+const BUSY_MSG = "Many people are taking part right now. Please wait a minute and try again.";
+const REFUSED = { "too fast": "These answers arrived sooner than the recordings can be played, so they were not recorded.",
+                  "hearing check": "These answers could not be recorded because the listening check was not done.",
+                  "ticket": "These answers could not be recorded because the security check did not match." };
+const tkstore = { get() { try { return JSON.parse(localStorage.getItem("vab_tk") || "null"); } catch (e) { return null; } },
+                  set(v) { try { localStorage.setItem("vab_tk", JSON.stringify(v)); } catch (e) {} } };
+function tsInit() {
+  if (!SITEKEY || window.__tsInit) return; window.__tsInit = true;
+  window.onTsLoad = () => { try { TS_WID = turnstile.render("#ts-box", { sitekey: SITEKEY, action: "start", appearance: "interaction-only",
+    callback: t => { TS_TOKEN = t; $("ts-note").hidden = true; const w = TS_WAIT; TS_WAIT = []; w.forEach(f => f(t)); },
+    "expired-callback": () => { TS_TOKEN = ""; }, "error-callback": () => { TS_TOKEN = ""; } }); } catch (e) {} };
+  if (window.turnstile) return window.onTsLoad();
+  const s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTsLoad"; s.async = true; s.defer = true; document.head.appendChild(s);
+}
+function tsToken(ms = 45000) {                                             // a fresh robot-check token ("" if there is none after ms)
+  if (!SITEKEY) return Promise.resolve(""); if (TS_TOKEN) return Promise.resolve(TS_TOKEN);
+  $("ts-note").hidden = false; $("ts-wrap").scrollIntoView({ block: "nearest" });
+  return new Promise(res => { const tm = setTimeout(() => res(""), ms); TS_WAIT.push(t => { clearTimeout(tm); res(t); }); });
+}
+function tsUsed() { TS_TOKEN = ""; try { if (window.turnstile && TS_WID != null) turnstile.reset(TS_WID); } catch (e) {} }   // a token works once
+async function srvGet(params) { const url = CFG.submitUrl || ""; if (!url.startsWith("https://script.google.com/")) return null;
+  try { const r = await fetch(url + "?" + new URLSearchParams(params).toString()); return await r.json(); } catch (e) { return null; } }
+function PART() { return MODE || "en"; }
+function tkGet(part, em = EMAIL) { const T = tkstore.get(); return T && em && T.email === em && T.parts && T.parts[part] ? T.parts[part] : null; }
+function tkPut(part, j) { tkSet(part, { t: j.ticket, h: j.hear }); }
+function tkSet(part, rec) { let T = tkstore.get(); if (!T || T.email !== EMAIL) T = { email: EMAIL, parts: {} }; T.parts[part] = rec; tkstore.set(T); }
+// 20 Dec 2026 (the author, away from home: "secure the site right now; make sure no one can fill it with just Claude or any other AI"): while the
+// answer script is older than version 5, the page runs the listening check itself. The listener types the numbers of TWO recordings (3 wrong
+// answers in all = "x": may go on, the answers are left out). Which recordings is fixed by the e-mail address (hearSeq), so an answer worked out
+// once cannot be reused for other addresses. The page holds only a 4-bit fingerprint of each answer (DATA.hearTag): it catches about 15 of 16
+// typing mistakes, but about 31 three-digit numbers share each fingerprint, so the numbers cannot be read out of the page. What was played and
+// typed goes with the answers at the start of the comment ("[check: L1 <recording>:<typed>,... ok|x|open]"), and listening979_decode.py checks it
+// against the key, which is never on the site. An AI that drives a browser cannot hear the recordings.
+const LOCAL_HEAR = !!(DATA.hear && DATA.hearTag && DATA.hear.length > 5 && DATA.hearTag.length === DATA.hear.length && DATA.hearSalt);
+function localMode() { return LOCAL_HEAR && !(SRV >= 5); }
+function fnv32(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function fnvTag(i, a) { return fnv32(DATA.hearSalt + "|" + DATA.hear[i] + "|" + a) & 15; }
+function hearSeq(em) { const n = DATA.hear.length, out = []; const e = String(em || "").trim().toLowerCase();
+  for (let k = 0; out.length < 5 && k < 500; k++) { const i = fnv32("VAB979pick|" + e + "|" + k) % n; if (!out.includes(i)) out.push(i); } return out; }
+function checkTagOf(p, hp) { return "[check: " + (p && p.L ? "L1 " + ((p.a || []).join(",") || "-") + " " + (typeof p.h === "number" ? "open" : p.h) : "none") + (hp || (p && p.hp) ? " hp" : "") + "]"; }
+function localPass(part) {                                                 // the page's own listening check for this part ("" = fine, else a message)
+  if ($("q-hp").value) return "The check that you are a person did not work. Please reload the page and try again.";
+  if (!EMAIL || !LOCAL_HEAR || tkGet(part)) return "";
+  const T = tkstore.get(); const own = T && T.email === EMAIL ? Object.values(T.parts || {}).filter(p => p.L) : [];
+  const src = own.find(p => p.h === "ok") || own.find(p => p.h === "x");       // done for another part: carried over (the same recordings anyway)
+  tkSet(part, src ? { t: "", L: 1, h: src.h, a: src.a.slice(), g: src.g, n: src.n, hp: src.hp || 0 } : { t: "", L: 1, h: hearSeq(EMAIL)[0], a: [], g: 0, n: 0, hp: 0 });
+  return "";
+}
+async function ensurePass(part) {                                          // a new pass: this part begins now. Returns "" (fine) or a message
+  if (!SRV) await srvVersion(); if (SRV < 5) return localPass(part);
+  const T = tkstore.get(); const own = T && T.email === EMAIL ? Object.values(T.parts || {}) : [];
+  const src = own.find(p => p.h === "ok") || own.find(p => p.h === "x") || own[0];
+  let j = src ? await srvGet({ action: "part", ticket: src.t, part }) : null;
+  if (j && !j.ok && j.error === "busy") return BUSY_MSG;
+  if (!j || !j.ok) {
+    const ts = await tsToken(); if (SITEKEY && !ts) return "The check that you are a person has not finished. Please wait a moment and try again, or reload the page.";
+    j = await srvGet({ action: "start", mid: EN_PID || await mailId(), part, ts, dev: await deviceSig(), hp: $("q-hp").value }); tsUsed();
+  }
+  if (!j) return "The study's server could not be reached. Please check your internet connection and try again.";
+  if (!j.ok) return j.error === "busy" ? BUSY_MSG : "The check that you are a person did not work. Please reload the page and try again.";
+  tkPut(part, j); return "";
+}
+function hearDone() { const p = tkGet(PART()); if (!p) return !(localMode() && EMAIL); return typeof p.h !== "number"; }   // the listening check is done (or not needed)
+function showCheck() { stopAll(); $("b-check-next").disabled = true; PC.load("audio/" + DATA.checkClip); setupHear(); show("v-check"); }
+function setupHear() {
+  if (!tkGet(PART()) && localMode() && EMAIL) localPass(PART());           // a part begun before 20 Dec 2026 and resumed: the check comes first
+  const p = tkGet(PART()); const need = !!(p && typeof p.h === "number" && DATA.hear && DATA.hear[p.h]); $("hear").hidden = !need && !(p && p.h === "x");
+  $("q-hear").value = ""; $("q-hear").disabled = !need; $("b-hear-ok").disabled = !need; $("hearplayer").hidden = !need;
+  if (need) { PH.load("audio/" + DATA.hear[p.h]); hearMsg("", ""); } else if (p && p.h === "x") hearMsg("You can continue with the study.", "");
+  checkReady();
+}
+function hearMsg(m, cls) { const e = $("hear-msg"); e.textContent = m; e.className = "status" + (cls ? " " + cls : ""); e.hidden = !m; }
+function checkReady() { $("b-check-next").disabled = !(PC.done && hearDone()); }
+async function hearSubmit() {
+  const p = tkGet(PART()); if (!p || typeof p.h !== "number" || BUSY) return;
+  const a = $("q-hear").value.replace(/\D/g, "");
+  if (!PH.done) return hearMsg("Please play the recording to the end first.", "bad");
+  if (a.length !== 3) return hearMsg("Please type the three numbers you heard, for example 123.", "bad");
+  if (p.L) {                                                                // the page's own check (answer script older than version 5)
+    const ok = fnvTag(p.h, a) === DATA.hearTag[p.h]; p.a = (p.a || []).concat(p.h + ":" + a); p.g = (p.g || 0) + (ok ? 1 : 0); p.n = (p.n || 0) + (ok ? 0 : 1);
+    if ($("q-hp").value) p.hp = 1;
+    p.h = p.g >= 2 ? "ok" : p.n >= 3 ? "x" : hearSeq(EMAIL)[p.a.length]; tkSet(PART(), p);
+    if (typeof p.h === "number") { setupHear(); return hearMsg(ok ? "Thank you. Now one more recording: play it and type the three numbers you hear."
+                                                                  : "That was not quite right. Here is a new recording: play it and type the three numbers again.", ok ? "" : "bad"); }
+    stopAll(); $("hearplayer").hidden = true; $("q-hear").disabled = true; $("b-hear-ok").disabled = true; checkReady();
+    return hearMsg(p.h === "ok" ? "Thank you." : "That was not right either. You can continue with the study.", p.h === "ok" ? "ok" : "");
+  }
+  BUSY = true; $("b-hear-ok").disabled = true; let j = null;
+  try { j = await srvGet({ action: "hear", ticket: p.t, answer: a }); } finally { BUSY = false; $("b-hear-ok").disabled = false; }
+  if (!j) return hearMsg("The study's server could not be reached. Please check your internet connection and press Check again.", "bad");
+  if (!j.ticket) return hearMsg(j.error === "busy" ? BUSY_MSG : "Something went wrong. Please reload the page and try again.", "bad");
+  tkPut(PART(), j);
+  if (j.hear === "ok" || j.hear === "x") { stopAll(); $("hearplayer").hidden = true; $("q-hear").disabled = true; $("b-hear-ok").disabled = true; checkReady();
+    hearMsg(j.hear === "ok" ? "Thank you, that is right." : "That was not right either. You can continue with the study.", j.hear === "ok" ? "ok" : ""); }
+  else { setupHear(); hearMsg("That was not quite right. Here is a new recording: play it and type the three numbers again.", "bad"); }
+}
+
 // ---- result code: bits -> base32 (Crockford-like) + 2-char checksum ----
 function encode(st) {
   let bits = "";
@@ -415,9 +533,9 @@ function makePlayer(btn, stateEl, progEl, label) {
   btn.onclick = () => { AUTOB = false; start(); };
   return { au, start, get done() { return done; }, load(src) { done = false; au.src = src; au.load(); stateEl.textContent = "Not played yet"; btn.textContent = "Play " + label; progEl.style.width = "0"; } };
 }
-let PA, PB, PC; function stopAll() { for (const p of [PA, PB, PC]) if (p && !p.au.paused) p.au.pause(); }
+let PA, PB, PC, PH; function stopAll() { for (const p of [PA, PB, PC, PH]) if (p && !p.au.paused) p.au.pause(); }
 function onPlayed(label) {
-  if ($("v-check").hidden === false) { $("b-check-next").disabled = !PC.done; return; }
+  if ($("v-check").hidden === false) { checkReady(); return; }
   if (label === "A" && AUTOB) { AUTOB = false; setTimeout(() => { if (!$("v-trial").hidden && PB.au.paused) PB.start(); }, 500); }
   const ok = PA.done && PB.done; for (const id of ["scale", "scale2"]) for (const b of $(id).children) b.disabled = !ok; if (ok) $("tr-err").hidden = true;
 }
@@ -453,7 +571,7 @@ function codeVisible(on) { for (const id of ["code", "b-copy"]) $(id).hidden = !
 function setStatus(msg, cls) { const el = $("send-status"); el.textContent = msg; el.className = "status" + (cls ? " " + cls : ""); $("b-other").hidden = cls !== "ok" || !allSent(); }
 async function submit(code) {
   const url = (window.LISTEN_CONFIG || {}).submitUrl || "";
-  if (S.rejected) { setStatus(S.rejected, "bad"); $("send-fallback").hidden = true; return; }
+  if (S.rejected) { setStatus(S.rejected, "bad"); $("send-fallback").hidden = !S.rejectMail; return; }
   if (S.sent) { setStatus("Your answers have been received. Thank you!", "ok"); return; }
   if (!url.startsWith("https://script.google.com/")) {
     setStatus("Please copy the code below and send it to the person who invited you.", ""); $("send-fallback").hidden = true; return;
@@ -461,12 +579,15 @@ async function submit(code) {
   const demo = {}; for (const k in S.demo) demo[k] = LABELS[k][S.demo[k]];
   const dev = await deviceSig(); const em = S.email || ""; const srv = await srvVersion();
   const body = JSON.stringify({ v: 2, code, seed: S.seed, demo, minutes: Math.min(63, Math.round((S.tEnd - S.tStart) / 60000)), site: location.hostname + " | dev:" + dev,
-    participant: S.pcode || browserId(), email: em, comment: mailComment(S.comment || "", em, srv),
+    participant: S.pcode || browserId(), email: em, comment: mailComment(S.comment || "", em, srv, checkTagOf(tkGet("en", em), !!$("q-hp").value)), ticket: (tkGet("en", em) || {}).t || "",
     trials: plan.map((t, i) => ({ i, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: S.ratings[i] })) });
   setStatus("Sending your answers…", ""); $("retry-row").hidden = true;
   let j = null;
   try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); j = await r.json(); } catch (e) { j = null; }
   if (j && j.ok) { S.sent = true; save(); markDone(S.pcode); setStatus("Your answers have been received. Thank you! You can close this page.", "ok"); $("send-fallback").hidden = true; return; }
+  if (j && j.error === "busy") { setStatus(BUSY_MSG + " Then press Try sending again.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; return; }
+  const v5 = j && REFUSED[j.error];
+  if (v5) { S.rejected = v5; S.rejectMail = j.error !== "too fast"; save(); setStatus(v5, "bad"); $("send-fallback").hidden = !S.rejectMail; return; }
   if (j && /^participant/.test(j.error || "")) {
     S.rejected = j.error === "participant taken" ? "It looks like you have already taken part with this e-mail address, so these answers were not recorded. Each person can take part only once."
                                                  : "These answers could not be recorded. Please e-mail ani.tubai022@gmail.com.";
@@ -517,13 +638,14 @@ function encodeLang(k, part, demo) {
   s += ALPH[h & 31] + ALPH[(h >>> 5) & 31]; return "VAB1-" + s.match(/.{1,4}/g).join("-");
 }
 // the answer script before version 4 has no e-mail column: then the address also goes at the start of the comment (listening979_decode.py takes it out again)
-function mailComment(c, em, srv) { return em && !(srv >= 4) ? "[email: " + em + "]" + (c ? " " + c : "") : c; }
-function langBody(k, part, demo, participant, dev, em = "", srv = 4) {
+// and while it is older than version 5, the page's listening-check record goes right after it ("[email: x] [check: ...] comment")
+function mailComment(c, em, srv, tag = "") { const t = tag && !(srv >= 5) ? tag + (c ? " " + c : "") : c; return em && !(srv >= 4) ? "[email: " + em + "]" + (t ? " " + t : "") : t; }
+function langBody(k, part, demo, participant, dev, em = "", srv = 4, tag = "") {
   const p = makeLangPlan(part.seed, LANGS[k]); const labels = {}; for (const q in demo) labels[q] = LABELS[q][demo[q]];
   const trials = p.map((t, i) => ({ i, lang: k, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: part.ratings[i], clear: part.clear[i] === 7 ? null : part.clear[i], prof: PROF[part.prof] }));
   while (trials.length < 34) trials.push({ i: trials.length, kind: "pad", rating: 0 });
   return { v: 5, code: encodeLang(k, part, demo), seed: part.seed, demo: labels, minutes: Math.min(63, Math.round((part.tEnd - part.tStart) / 60000)),
-           site: location.hostname.slice(0, 32) + " | part:" + k + " | dev:" + dev, participant, email: em, comment: mailComment(part.comment || "", em, srv), trials };
+           site: location.hostname.slice(0, 32) + " | part:" + k + " | dev:" + dev, participant, email: em, comment: mailComment(part.comment || "", em, srv, tag), trials };
 }
 async function langId(k, em) { return em ? hid("VAB1220|" + k + "|mail|" + em) : hid("VAB1220|" + k + "|" + browserId()); }   // without an address = a part begun before 15 Dec 2026
 function lpart() { return LG.parts[MODE]; }
@@ -545,10 +667,13 @@ async function startLang(k) {                                               // f
   if (S && S.demo && S.email === EMAIL) LG.demo = S.demo;
   LG.email = EMAIL;
   if (!(await serverCheck(await langId(k, EMAIL)))) { lsave(); return showAlreadyDone(`Your ${LANGS[k].name} answers were already received for this e-mail address. Thank you!`); }
+  const pe = await ensurePass(k); if (pe) return passErr(pe);
   MODE = k; LG.cur = k; lsave();
   if (!LG.demo) { $("about-err").hidden = true; show("v-about"); return; }
+  if (!hearDone()) return showCheck();
   langIntro();
 }
+function passErr(m) { const e = $("v-welcome").hidden ? $("more-err") : $("start-err"); e.textContent = m; e.hidden = false; }
 function langIntro() {
   $("rail").hidden = true; for (const e of document.querySelectorAll(".lgname")) e.textContent = LANGS[MODE].name; $("lang-credit").textContent = LANGS[MODE].credit || "";
   $("q-prof").value = ""; $("lang-err").hidden = true; show("v-lang");
@@ -585,12 +710,15 @@ async function lsubmit(k) {
   const p = LG.parts[k]; const url = (window.LISTEN_CONFIG || {}).submitUrl || ""; const nm = LANGS[k].name;
   if (p.sent) { setStatus(`Your ${nm} answers have been received. Thank you!`, "ok"); return; }
   if (!url.startsWith("https://script.google.com/")) { setStatus("Please copy the code below and send it to the person who invited you.", ""); $("send-fallback").hidden = false; return; }
-  const em = p.email || ""; const body = JSON.stringify(langBody(k, p, LG.demo, await langId(k, em), await deviceSig(), em, await srvVersion()));
+  const em = p.email || ""; const lb = langBody(k, p, LG.demo, await langId(k, em), await deviceSig(), em, await srvVersion(), checkTagOf(tkGet(k, em), !!$("q-hp").value)); lb.ticket = (tkGet(k, em) || {}).t || "";
+  const body = JSON.stringify(lb);
   setStatus("Sending your answers…", ""); $("retry-row").hidden = true; let j = null;
   const good = m => { p.sent = true; lsave(); $("send-fallback").hidden = true; setStatus(m, "ok"); };
   try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); j = await r.json(); } catch (e) { j = null; }
   if (j && j.ok) return good(`Your ${nm} answers have been received. Thank you! You can close this page.`);
   if (j && j.error === "participant taken") return good(`Your ${nm} answers were already received for this e-mail address. Thank you!`);
+  if (j && j.error === "busy") { setStatus(BUSY_MSG + " Then press Try sending again.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; return; }
+  if (j && REFUSED[j.error]) { setStatus(REFUSED[j.error], "bad"); $("retry-row").hidden = true; $("send-fallback").hidden = j.error === "too fast"; return; }
   const bad = () => { setStatus("We could not send your answers automatically.", "bad"); $("retry-row").hidden = false; $("send-fallback").hidden = false; };
   if (j) return bad();
   try { await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); good(`Your ${nm} answers have been sent. Thank you! You can close this page.`); } catch (e2) { bad(); }
@@ -604,7 +732,9 @@ function initLangs() {                                                      // r
     if (!$("v-welcome").hidden) { if (!takeEmail()) return; }                // the welcome page: the e-mail address first
     else if (!EMAIL) { show("v-welcome"); $("start-err").textContent = "Please enter your e-mail address and tick the box first."; $("start-err").hidden = false; return; }
     BUSY = true; try { await mailId();
+      $("start-err").hidden = true; $("more-err").hidden = true;
       if (b.dataset.lang === "en") { MODE = null; stopAll(); PENDING_CODE = EN_PID; if (!(await serverCheck(PENDING_CODE))) return showAlreadyDone();
+        const pe = await ensurePass("en"); if (pe) return passErr(pe);
         if (LG && LG.demo && LG.email === EMAIL) for (const [k, id] of FIELDS) $(id).value = LG.demo[k]; show("v-about"); return; }
       await startLang(b.dataset.lang); } finally { BUSY = false; } };
   $("w-langs").onclick = go; $("d-langs").onclick = go; $("b-lang").onclick = beginLang;
@@ -620,26 +750,29 @@ function init() {
   $("scale").innerHTML = SCALE.map((s, i) => `<button type="button" data-v="${i}" aria-pressed="false" aria-label="${s}" disabled><span class="s">${SHORT[i]}</span><span class="l">${s}</span></button>`).join("");
   $("scale2").innerHTML = EASY.map((s, i) => `<button type="button" data-v="${i}" aria-pressed="false" aria-label="${s}" disabled><span class="s">${EASYS[i]}</span><span class="l">${s}</span></button>`).join(""); initLangs();
   PA = makePlayer($("pa"), $("sa"), $("ga"), "A"); PB = makePlayer($("pb"), $("sb"), $("gb"), "B"); PC = makePlayer($("b-check"), $("checkstate"), $("checkprog"), "");
+  PH = makePlayer($("b-hear"), $("hearstate"), $("hearprog"), ""); tsInit(); $("p-cf").hidden = !SITEKEY;   // the Cloudflare note only when Cloudflare is used
+  $("b-hear-ok").onclick = hearSubmit; $("q-hear").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); hearSubmit(); } });
   $("consent").onchange = () => { $("b-start").disabled = !$("consent").checked; };
   $("b-start").onclick = async () => { if (BUSY || !takeEmail()) return; BUSY = true; $("b-start").disabled = true;
     try { MODE = null; PENDING_CODE = await mailId(); if (!(await serverCheck(PENDING_CODE))) return showAlreadyDone();
+      const pe = await ensurePass("en"); if (pe) return passErr(pe);
       if (LG && LG.demo && LG.email === EMAIL) for (const [k, id] of FIELDS) $(id).value = LG.demo[k]; show("v-about"); }
     finally { BUSY = false; $("b-start").disabled = !$("consent").checked; } };
   $("b-other").onclick = () => {                                           // a second listener on a shared device: start clean (everything before is sent)
-    if (!allSent()) return; stopAll(); S = null; plan = null; LG = null; MODE = null; EMAIL = ""; EN_PID = ""; PENDING_CODE = ""; store.set(null); lstore.set(null);
+    if (!allSent()) return; stopAll(); S = null; plan = null; LG = null; MODE = null; EMAIL = ""; EN_PID = ""; PENDING_CODE = ""; store.set(null); lstore.set(null); tkstore.set(null);
     $("q-email").value = ""; $("consent").checked = false; $("b-start").disabled = true; for (const b of $("w-langs").children) b.disabled = true;
     for (const [, id] of FIELDS) $(id).value = ""; $("start-err").hidden = true; $("b-other").hidden = true; codeVisible(false); show("v-welcome"); };
   $("comment").oninput = () => { $("comment-count").textContent = `${$("comment").value.length} / 3000`; };
   $("b-finish").onclick = () => { if (MODE) { lpart().comment = $("comment").value.slice(0, 3000); lsave(); return lfinish(); } S.comment = $("comment").value.slice(0, 3000); save(); finish(); };
   $("b-about").onclick = () => {
     const demo = {}; for (const [k, id] of FIELDS) { const v = $(id).value; if (v === "") { $("about-err").hidden = false; return; } demo[k] = +v; }
-    if (MODE) { LG.demo = demo; lsave(); $("b-check-next").disabled = true; PC.load("audio/" + DATA.checkClip); show("v-check"); return; }
+    if (MODE) { LG.demo = demo; lsave(); return showCheck(); }
     const a = new Uint32Array(1); try { crypto.getRandomValues(a); } catch (e) { a[0] = Math.floor(Math.random() * 4294967296); }
     S = { seed: a[0] & 0xFFFFFF, demo, ratings: [], tStart: Date.now(), lastBlock: null, pcode: PENDING_CODE, email: EMAIL }; plan = makePlan(S.seed); save();
     if (LG && LG.email === EMAIL) { LG.demo = demo; lsave(); }
-    PC.load("audio/" + DATA.checkClip); show("v-check");
+    showCheck();
   };
-  $("b-check-next").onclick = () => { stopAll(); if (MODE) return langIntro(); next(); };
+  $("b-check-next").onclick = () => { stopAll(); if (!hearDone()) return; if (MODE) return lpart() && lpart().tStart && !lpart().tEnd ? lnext() : langIntro(); next(); };
   $("b-block").onclick = () => next();
   $("scale").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return;
     for (const x of $("scale").children) x.setAttribute("aria-pressed", x === b ? "true" : "false"); if (MODE) { lpart().pick = +b.dataset.v; $("b-next").disabled = lq2() && lpart().pick2 == null; return; } S.pick = +b.dataset.v; $("b-next").disabled = false; };
@@ -661,8 +794,9 @@ function init() {
   const old = store.get();
   const oldOpen = old && old.seed != null && old.demo && !(old.tEnd);      // an unfinished English part always comes first
   EMAIL = (oldOpen && old.email) || (LG && LG.cur && LG.email) || (old && old.email) || (LG && LG.email) || ""; if (EMAIL) mailId();   // never shown in the box: a shared device must not show someone else's address
-  if (!oldOpen && LG && LG.cur && LANGS[LG.cur]) { if (old) S = old; MODE = LG.cur; EMAIL = LG.email || EMAIL; if (LG.parts[MODE] && LG.demo) return lnext(); if (LG.demo) return langIntro(); MODE = null; LG.cur = null; lsave(); }
-  if (old && old.seed != null && old.demo) { S = old; plan = makePlan(S.seed); if (S.ratings.length >= plan.length) return finish(); S.lastBlock = null; next(); return; }
+  if (!oldOpen && LG && LG.cur && LANGS[LG.cur]) { if (old) S = old; MODE = LG.cur; EMAIL = LG.email || EMAIL;   // (a listening check left undone comes first)
+    if (LG.parts[MODE] && LG.demo) return LG.parts[MODE].tEnd || hearDone() ? lnext() : showCheck(); if (LG.demo) return hearDone() ? langIntro() : showCheck(); MODE = null; LG.cur = null; lsave(); }
+  if (old && old.seed != null && old.demo) { S = old; plan = makePlan(S.seed); if (S.ratings.length >= plan.length) return finish(); S.lastBlock = null; if (!hearDone()) return showCheck(); next(); return; }
   show("v-welcome");
 }
 init();

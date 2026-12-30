@@ -578,7 +578,7 @@ async function submit(code) {
   }
   const demo = {}; for (const k in S.demo) demo[k] = LABELS[k][S.demo[k]];
   const dev = await deviceSig(); const em = S.email || ""; const srv = await srvVersion();
-  const body = JSON.stringify({ v: 2, code, seed: S.seed, demo, minutes: Math.min(63, Math.round((S.tEnd - S.tStart) / 60000)), site: location.hostname.slice(0, 32) + " | a:132 | dev:" + dev,
+  const body = JSON.stringify({ v: 2, code, seed: S.seed, demo, minutes: Math.min(63, Math.round((S.tEnd - S.tStart) / 60000)), site: location.hostname.slice(0, 32) + " | a:132 | L150 | dev:" + dev,
     participant: S.pcode || browserId(), email: em, comment: mailComment(S.comment || "", em, srv, checkTagOf(tkGet("en", em), !!$("q-hp").value)), ticket: (tkGet("en", em) || {}).t || "",
     trials: plan.map((t, i) => ({ i, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: S.ratings[i] })) });
   setStatus("Sending your answers…", ""); $("retry-row").hidden = true;
@@ -645,7 +645,7 @@ function langBody(k, part, demo, participant, dev, em = "", srv = 4, tag = "") {
   const trials = p.map((t, i) => ({ i, lang: k, kind: t.kind, speed: t.speed, text: t.text, a: t.a, b: t.b, rating: part.ratings[i], clear: part.clear[i] === 7 ? null : part.clear[i], prof: PROF[part.prof] }));
   while (trials.length < 34) trials.push({ i: trials.length, kind: "pad", rating: 0 });
   return { v: 5, code: encodeLang(k, part, demo), seed: part.seed, demo: labels, minutes: Math.min(63, Math.round((part.tEnd - part.tStart) / 60000)),
-           site: location.hostname.slice(0, 32) + " | part:" + k + " | dev:" + dev, participant, email: em, comment: mailComment(part.comment || "", em, srv, tag), trials };
+           site: location.hostname.slice(0, 32) + " | part:" + k + " | L150 | dev:" + dev, participant, email: em, comment: mailComment(part.comment || "", em, srv, tag), trials };
 }
 async function langId(k, em) { return em ? hid("VAB1220|" + k + "|mail|" + em) : hid("VAB1220|" + k + "|" + browserId()); }   // without an address = a part begun before 15 Dec 2026
 function lpart() { return LG.parts[MODE]; }
